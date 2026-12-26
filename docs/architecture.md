@@ -7,7 +7,10 @@
 - Kod obecnego rdzenia korzysta z callbacku client_disconnected, dlatego wymagane środowisko to AMX Mod X 1.9 lub nowsze. Wersja 1.8.3-dev również udostępnia ten callback, ale nie jest stabilną wersją docelową. AMXX 1.8.2 nie obsługuje client_disconnected. Jeśli projekt ma wspierać 1.8.2, trzeba zastosować zgodny callback client_disconnect i sprawdzić zachowanie na tej wersji.
 - Zgodność z ReHLDS i ReGameDLL zostanie sprawdzona przed wdrożeniem.
 - Wybrany silnik trwałej bazy danych: MySQL.
-- Połączenie pluginów AMX Mod X z MySQL należy oprzeć na module SQLx. Szczegóły puli połączeń, limitów zapytań, ponawiania połączeń i konfiguracji sekretów trzeba ustalić oraz przetestować przed wdrożeniem.
+- Połączenie pluginów AMX Mod X z MySQL opieramy na module SQLx.
+- Pierwszy plugin `cod_storage.sma` wykonuje asynchroniczny test `SELECT 1`. Na tym etapie nie zapisuje jeszcze profili ani ekonomii.
+- Dane dostępowe są przekazywane przez lokalne cvars `cod_sql_*`; hasło ma flagę `FCVAR_PROTECTED` i nie trafia do repozytorium.
+- Szczegóły puli połączeń, ponawiania połączeń i kolejkowania zapisów wymagają implementacji przed uruchomieniem systemu profili.
 
 ## Podział na pluginy
 1. cod_core: cykl życia pluginów i graczy, wspólne funkcje oraz walidacja.
