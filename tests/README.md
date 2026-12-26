@@ -2,11 +2,21 @@
 
 Każdy podsystem musi przejść powtarzalne testy, zanim zostanie włączony na serwerze produkcyjnym.
 
-## Początkowe obszary testów
+## Testy magazynu danych
+- Test na MariaDB 10.11 LTS lub nowszej z InnoDB i zestawem znaków utf8mb4.
+- Sprawdzenie logów pierwszego startu: cvars z sql.cfg muszą być odczytane w OnConfigsExecuted przed wysłaniem SELECT 1.
+- Potwierdzenie, że log diagnostyczny pokazuje host, użytkownika, bazę i port, ale nigdy hasło.
+- Test błędnego hasła, niedostępnego hosta, nieprawidłowego portu i nieistniejącej bazy.
+- Test MySQL 8 osobno, z domyślnym caching_sha2_password i ewentualnie kompatybilnym pluginem uwierzytelniania. Nie zakładać zgodności bez testu.
+- Weryfikacja UTC: @@global.time_zone i @@session.time_zone mają zwracać +00:00; porównać NOW() z UTC_TIMESTAMP().
+- Weryfikacja migracji 001: tabele, klucze obce, indeks SteamID i ponowne uruchomienie migracji.
+- Identyfikator w cod_schema_migrations musi być zgodny z nazwą pliku: 001_initial_schema.
+- Ponowne zastosowanie migracji ma nie tworzyć drugiego wpisu dla tego samego schematu.
+- Zmiana mapy nie może zwalniać uchwytu SQLx używanego przez zapytanie ani inicjalizować drugiego połączenia.
+
+## Pozostałe obszary testów
 - Ładowanie i wyłączanie pluginu oraz bezpieczna obsługa rozłączenia.
 - Identyfikacja gracza i ponowne łączenie.
-- Połączenie MySQL przez SQLx: poprawne dane, błędne hasło, niedostępny host i brak bazy.
-- Weryfikacja migracji 001: tabele, klucze obce, indeks SteamID i ponowne uruchomienie migracji.
 - Utworzenie profilu tylko raz dla danego SteamID.
 - EXP, limit poziomu i jednorazowe użycie /freelvl po zatwierdzeniu modelu EXP.
 - Limity statystyk dopiero po akceptacji propozycji.
