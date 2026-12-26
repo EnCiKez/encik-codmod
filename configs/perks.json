@@ -1,0 +1,822 @@
+{
+  "schema_version": 1,
+  "title": "COD MOD by EnCiK - katalog perków",
+  "rules": {
+    "starting_catalog": 60,
+    "active_slots": {
+      "default": 2,
+      "vip": 3
+    },
+    "duplicates": "discard",
+    "trading": true,
+    "reroll": true,
+    "acquisition": [
+      "kill_drop",
+      "shop_aura",
+      "crates"
+    ],
+    "server_authoritative": true,
+    "proc_limits_required": true
+  },
+  "notes": [
+    "Katalog zawiera 60 unikalnych identyfikatorów.",
+    "Wartości są początkowym balansem testowym, a nie gwarancją finalnego balansu.",
+    "Każdy efekt losowy wymaga globalnego limitu aktywacji.",
+    "Perki wymagające modułu dodatkowego są opisane warunkowo i nie powinny być aktywowane, dopóki moduł nie istnieje."
+  ],
+  "perks": [
+    {
+      "id": "glass_cannon",
+      "name": "GLASS CANNON",
+      "category": "offense",
+      "effect": {
+        "type": "damage_pct",
+        "value": 8
+      },
+      "description": "Zwiększa obrażenia, ale obniża maksymalne HP o 4%.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "head_hunter",
+      "name": "HEAD HUNTER",
+      "category": "offense",
+      "effect": {
+        "type": "headshot_damage_pct",
+        "value": 12
+      },
+      "description": "Zwiększa obrażenia zadawane w głowę.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "executioner",
+      "name": "EXECUTIONER",
+      "category": "offense",
+      "effect": {
+        "type": "low_hp_damage_pct",
+        "value": 15
+      },
+      "description": "Zadajesz więcej obrażeń celom z mniej niż 30% HP.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "armor_breaker",
+      "name": "ARMOR BREAKER",
+      "category": "offense",
+      "effect": {
+        "type": "armor_penetration_pct",
+        "value": 10
+      },
+      "description": "Część pancerza przeciwnika jest ignorowana.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "last_bullet",
+      "name": "LAST BULLET",
+      "category": "offense",
+      "effect": {
+        "type": "last_bullet_damage_pct",
+        "value": 20
+      },
+      "description": "Ostatni nabój w magazynku zadaje większe obrażenia.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "close_quarters",
+      "name": "CLOSE QUARTERS",
+      "category": "offense",
+      "effect": {
+        "type": "close_damage_pct",
+        "value": 10
+      },
+      "description": "Premia do obrażeń na krótkim dystansie.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "long_shot",
+      "name": "LONG SHOT",
+      "category": "offense",
+      "effect": {
+        "type": "far_damage_pct",
+        "value": 8
+      },
+      "description": "Premia do obrażeń na dużym dystansie.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "double_tap",
+      "name": "DOUBLE TAP",
+      "category": "offense",
+      "effect": {
+        "type": "fire_rate_pct",
+        "value": 5
+      },
+      "description": "Nieznacznie zwiększa szybkostrzelność.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "revenge",
+      "name": "REVENGE ARC",
+      "category": "offense",
+      "effect": {
+        "type": "revenge_damage_pct",
+        "value": 12
+      },
+      "description": "Premia przeciwko ostatniemu przeciwnikowi, który cię zabił.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "finisher",
+      "name": "FINISHER",
+      "category": "offense",
+      "effect": {
+        "type": "low_target_damage_pct",
+        "value": 10
+      },
+      "description": "Większe obrażenia celom poniżej 20% HP.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "iron_skin",
+      "name": "IRON SKIN",
+      "category": "defense",
+      "effect": {
+        "type": "health_pct",
+        "value": 10
+      },
+      "description": "Zwiększa maksymalne HP.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "kevlar_plus",
+      "name": "KEVLAR PLUS",
+      "category": "defense",
+      "effect": {
+        "type": "armor_pct",
+        "value": 15
+      },
+      "description": "Zwiększa skuteczność pancerza.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "second_wind",
+      "name": "SECOND WIND",
+      "category": "defense",
+      "effect": {
+        "type": "regen_after_kill",
+        "value": 1
+      },
+      "description": "Po zabójstwie odzyskujesz niewielką część HP.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "stubborn",
+      "name": "STUBBORN",
+      "category": "defense",
+      "effect": {
+        "type": "damage_reduction_pct",
+        "value": 5
+      },
+      "description": "Zmniejsza otrzymywane obrażenia.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "blast_padding",
+      "name": "BLAST PADDING",
+      "category": "defense",
+      "effect": {
+        "type": "explosion_reduction_pct",
+        "value": 20
+      },
+      "description": "Zmniejsza obrażenia od wybuchów.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "flash_resist",
+      "name": "FLASH RESIST",
+      "category": "defense",
+      "effect": {
+        "type": "flash_duration_pct",
+        "value": -25
+      },
+      "description": "Skraca czas oślepienia.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "smoke_runner",
+      "name": "SMOKE RUNNER",
+      "category": "defense",
+      "effect": {
+        "type": "smoke_damage_reduction_pct",
+        "value": 10
+      },
+      "description": "Drobna redukcja obrażeń w strefach walki.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "clutch_guard",
+      "name": "CLUTCH GUARD",
+      "category": "defense",
+      "effect": {
+        "type": "last_enemy_health_pct",
+        "value": 8
+      },
+      "description": "Drobna premia HP, gdy zostajesz ostatnim żywym graczem drużyny.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "phoenix",
+      "name": "PHOENIX",
+      "category": "defense",
+      "effect": {
+        "type": "respawn_health_pct",
+        "value": 8
+      },
+      "description": "Odradzasz się z dodatkową częścią maksymalnego HP.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "unyielding",
+      "name": "UNYIELDING",
+      "category": "defense",
+      "effect": {
+        "type": "knockback_reduction_pct",
+        "value": 20
+      },
+      "description": "Zmniejsza odrzut od wybuchów i efektów.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "quick_feet",
+      "name": "QUICK FEET",
+      "category": "mobility",
+      "effect": {
+        "type": "speed_pct",
+        "value": 5
+      },
+      "description": "Zwiększa prędkość poruszania.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "bunny_hop",
+      "name": "BUNNY HOP",
+      "category": "mobility",
+      "effect": {
+        "type": "air_control_pct",
+        "value": 10
+      },
+      "description": "Poprawia kontrolę ruchu w powietrzu.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "lightweight",
+      "name": "LIGHTWEIGHT",
+      "category": "mobility",
+      "effect": {
+        "type": "speed_pct",
+        "value": 8
+      },
+      "description": "Zwiększa prędkość, ale zmniejsza HP o 5%.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "fast_hands",
+      "name": "FAST HANDS",
+      "category": "mobility",
+      "effect": {
+        "type": "reload_pct",
+        "value": 12
+      },
+      "description": "Przyspiesza przeładowanie.",
+      "rarity": "common",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "quick_scope",
+      "name": "QUICK SCOPE",
+      "category": "mobility",
+      "effect": {
+        "type": "scope_speed_pct",
+        "value": 10
+      },
+      "description": "Przyspiesza wejście w celownik.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "slide_step",
+      "name": "SIDE_STEP",
+      "category": "mobility",
+      "effect": {
+        "type": "strafe_pct",
+        "value": 8
+      },
+      "description": "Poprawia zmianę kierunku ruchu.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "double_jump_plus",
+      "name": "EXTRA BOUNCE",
+      "category": "mobility",
+      "effect": {
+        "type": "extra_jump",
+        "value": 1
+      },
+      "description": "Dodaje dodatkowy skok. Nie przekracza limitu skoków serwera.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "silent_steps",
+      "name": "SILENT STEPS",
+      "category": "mobility",
+      "effect": {
+        "type": "footstep_volume_pct",
+        "value": -50
+      },
+      "description": "Zmniejsza słyszalność kroków.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "runner's_high",
+      "name": "RUNNER'S HIGH",
+      "category": "mobility",
+      "effect": {
+        "type": "speed_after_kill_pct",
+        "value": 6
+      },
+      "description": "Krótka premia prędkości po zabójstwie.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "escape_plan",
+      "name": "ESCAPE PLAN",
+      "category": "mobility",
+      "effect": {
+        "type": "speed_low_hp_pct",
+        "value": 8
+      },
+      "description": "Premia prędkości przy niskim HP.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "aura_hunter",
+      "name": "AURA HUNTER",
+      "category": "economy",
+      "effect": {
+        "type": "aura_kill_pct",
+        "value": 10
+      },
+      "description": "Zwiększa AURĘ za zabójstwa.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "headshot_bonus",
+      "name": "HEADSHOT BONUS",
+      "category": "economy",
+      "effect": {
+        "type": "aura_headshot_pct",
+        "value": 15
+      },
+      "description": "Dodatkowa AURA za headshot.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "assist_share",
+      "name": "ASSIST SHARE",
+      "category": "economy",
+      "effect": {
+        "type": "aura_assist_pct",
+        "value": 20
+      },
+      "description": "Zwiększa AURĘ za asysty.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "lucky_drop",
+      "name": "LUCKY DROP",
+      "category": "economy",
+      "effect": {
+        "type": "drop_chance_pct",
+        "value": 5
+      },
+      "description": "Mała premia do szansy na zwykły drop perku.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "mission_minded",
+      "name": "MISSION MINDED",
+      "category": "economy",
+      "effect": {
+        "type": "mission_reward_pct",
+        "value": 10
+      },
+      "description": "Zwiększa nagrody z misji.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "aura_magnet",
+      "name": "AURA MAGNET",
+      "category": "economy",
+      "effect": {
+        "type": "aura_all_pct",
+        "value": 5
+      },
+      "description": "Zwiększa zdobywaną AURĘ ze źródeł objętych limitem.",
+      "rarity": "rare",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "thrifty",
+      "name": "THRIFTY",
+      "category": "economy",
+      "effect": {
+        "type": "shop_discount_pct",
+        "value": 5
+      },
+      "description": "Drobny rabat w sklepie, jeśli sklep obsługuje zniżki.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "streak_bonus",
+      "name": "STREAK BONUS",
+      "category": "economy",
+      "effect": {
+        "type": "streak_aura_pct",
+        "value": 10
+      },
+      "description": "Zwiększa AURĘ za serię zabójstw.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "daily_grind",
+      "name": "DAILY GRIND",
+      "category": "economy",
+      "effect": {
+        "type": "daily_reward_pct",
+        "value": 8
+      },
+      "description": "Zwiększa nagrody dzienne, jeśli reguły wydarzenia na to pozwalają.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "scavenger",
+      "name": "SCAVENGER",
+      "category": "economy",
+      "effect": {
+        "type": "crate_bonus_pct",
+        "value": 5
+      },
+      "description": "Premia do dodatkowej nagrody ze skrzynki, bez zmiany gwarantowanej zawartości.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "steady_aim",
+      "name": "STEADY AIM",
+      "category": "utility",
+      "effect": {
+        "type": "recoil_pct",
+        "value": -12
+      },
+      "description": "Zmniejsza odrzut broni.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "ammo_saver",
+      "name": "AMMO SAVER",
+      "category": "utility",
+      "effect": {
+        "type": "ammo_use_pct",
+        "value": -8
+      },
+      "description": "Szansa na oszczędzenie amunicji jest symulowana jako mniejsze zużycie.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "tracker",
+      "name": "TRACKER",
+      "category": "utility",
+      "effect": {
+        "type": "assist_range_pct",
+        "value": 10
+      },
+      "description": "Ułatwia zaliczanie asyst przez niewielkie wydłużenie okna asysty.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "medic",
+      "name": "MEDIC",
+      "category": "utility",
+      "effect": {
+        "type": "heal_on_assist",
+        "value": 1
+      },
+      "description": "Odzyskujesz niewielką ilość HP po zaliczonej asyście.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "grenadier",
+      "name": "GRENADIER",
+      "category": "utility",
+      "effect": {
+        "type": "grenade_damage_pct",
+        "value": 10
+      },
+      "description": "Zwiększa obrażenia zadawane granatami.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "utility_belt",
+      "name": "UTILITY BELT",
+      "category": "utility",
+      "effect": {
+        "type": "grenade_cooldown_pct",
+        "value": -10
+      },
+      "description": "Skraca wewnętrzny cooldown przedmiotów specjalnych, jeśli są używane.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "spotter",
+      "name": "SPOTTER",
+      "category": "utility",
+      "effect": {
+        "type": "reveal_assist_seconds",
+        "value": 1
+      },
+      "description": "Po trafieniu oznacza cel dla drużyny na krótki czas, jeśli moduł HUD to obsługuje.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "boss_slayer",
+      "name": "BOSS SLAYER",
+      "category": "utility",
+      "effect": {
+        "type": "boss_damage_pct",
+        "value": 12
+      },
+      "description": "Zwiększa obrażenia zadawane bossowi, bez wpływu na zwykłych graczy.",
+      "rarity": "epic",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "anti_boss",
+      "name": "BOSS PROOF",
+      "category": "utility",
+      "effect": {
+        "type": "boss_damage_taken_pct",
+        "value": -10
+      },
+      "description": "Zmniejsza obrażenia otrzymywane od bossa.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "combo_master",
+      "name": "COMBO MASTER",
+      "category": "utility",
+      "effect": {
+        "type": "combo_window_pct",
+        "value": 15
+      },
+      "description": "Wydłuża okno naliczania serii trafień.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "critical_chance",
+      "name": "CRIT CHANCE",
+      "category": "special",
+      "effect": {
+        "type": "critical_chance_pct",
+        "value": 3
+      },
+      "description": "Niewielka szansa na krytyczne obrażenia. Podlega globalnemu limitowi.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "critical_power",
+      "name": "CRIT POWER",
+      "category": "special",
+      "effect": {
+        "type": "critical_damage_pct",
+        "value": 25
+      },
+      "description": "Zwiększa siłę krytycznego trafienia.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "lucky_seven",
+      "name": "LUCKY SEVEN",
+      "category": "special",
+      "effect": {
+        "type": "proc_chance_pct",
+        "value": 7
+      },
+      "description": "Szansa 1/14 na mały efekt bonusowy, nie na natychmiastowe zabicie.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "near_death",
+      "name": "NEAR DEATH",
+      "category": "special",
+      "effect": {
+        "type": "low_hp_damage_reduction_pct",
+        "value": 8
+      },
+      "description": "Przy niskim HP otrzymujesz nieco mniej obrażeń.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "overclock",
+      "name": "OVERCLOCK",
+      "category": "special",
+      "effect": {
+        "type": "fire_rate_pct",
+        "value": 8
+      },
+      "description": "Zwiększa szybkostrzelność, ale zwiększa odrzut o 5%.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "siphon",
+      "name": "LIFE SIPHON",
+      "category": "special",
+      "effect": {
+        "type": "lifesteal_pct",
+        "value": 3
+      },
+      "description": "Odzyskujesz małą część zadanych obrażeń, z limitem na sekundę.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "unstoppable",
+      "name": "UNSTOPPABLE",
+      "category": "special",
+      "effect": {
+        "type": "stun_resistance_pct",
+        "value": 20
+      },
+      "description": "Skraca czas działania efektów spowalniających.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "jackpot",
+      "name": "JACKPOT SIX SEVEN",
+      "category": "special",
+      "effect": {
+        "type": "aura_proc_chance_pct",
+        "value": 2
+      },
+      "description": "Mała szansa na dodatkową AURĘ z limitem dziennym.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "one_more",
+      "name": "ONE MORE TRY",
+      "category": "special",
+      "effect": {
+        "type": "respawn_token",
+        "value": 1
+      },
+      "description": "Raz na rundę może przyznać dodatkową ochronę po odrodzeniu, jeśli tryb ją obsługuje.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "brainrot",
+      "name": "BRAINROT MODE",
+      "category": "special",
+      "effect": {
+        "type": "random_small_buff",
+        "value": 1
+      },
+      "description": "Co 30 sekund losuje jedną małą premię z bezpiecznej listy.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    },
+    {
+      "id": "plot_armor",
+      "name": "PLOT ARMOR",
+      "category": "special",
+      "effect": {
+        "type": "fatal_damage_save_chance_pct",
+        "value": 2
+      },
+      "description": "Bardzo mała szansa przeżycia śmiertelnego trafienia; globalny limit aktywacji.",
+      "rarity": "legendary",
+      "tradeable": true,
+      "duplicate_policy": "discard"
+    }
+  ]
+}
