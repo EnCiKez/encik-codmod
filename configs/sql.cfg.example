@@ -1,6 +1,6 @@
-// Przyklad konfiguracji COD MOD. Skopiuj do lokalnego pliku sql.cfg.
-// Nie commituj prawdziwych danych dostepowych.
-// Zaladuj ten plik z server.cfg: exec sql.cfg
+// Skopiuj do lokalnego sql.cfg i uzupelnij dane.
+// W server.cfg umiesc: exec sql.cfg
+// Nie commituj lokalnego sql.cfg ani prawdziwego hasla.
 
 cod_sql_host "127.0.0.1"
 cod_sql_user "codmod"
