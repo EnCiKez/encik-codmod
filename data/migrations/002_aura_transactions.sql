@@ -37,7 +37,7 @@ proc: BEGIN
         ROLLBACK;
         SELECT 'DUPLICATE' AS status, balance_after AS balance
         FROM cod_aura_transactions
-        WHERE operation_id = p_operation_id COLLATE utf8mb4_unicode_ci;
+        WHERE BINARY operation_id = BINARY p_operation_id;
     END;
 
     DECLARE EXIT HANDLER FOR NOT FOUND
@@ -84,7 +84,7 @@ proc: BEGIN
 
     UPDATE cod_aura_transactions
     SET balance_after = CAST(v_new_balance AS UNSIGNED)
-    WHERE operation_id = p_operation_id COLLATE utf8mb4_unicode_ci;
+    WHERE BINARY operation_id = BINARY p_operation_id;
 
     COMMIT;
 
