@@ -2,7 +2,7 @@
 #include <sqlx>
 
 #define PLUGIN_NAME "COD MOD - Storage"
-#define PLUGIN_VERSION "0.1.0"
+#define PLUGIN_VERSION "0.1.1"
 #define PLUGIN_AUTHOR "EnCiK"
 
 new Handle:g_hSqlTuple = Empty_Handle;
@@ -16,17 +16,19 @@ public plugin_init()
 {
     register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
 
-    g_pSqlHost = register_cvar("cod_sql_host", "127.0.0.1");
-    g_pSqlUser = register_cvar("cod_sql_user", "codmod");
+    // Puste wartosci domyslne pozwalaja wykryc brak sql.cfg.
+    g_pSqlHost = register_cvar("cod_sql_host", "");
+    g_pSqlUser = register_cvar("cod_sql_user", "");
     g_pSqlPassword = register_cvar("cod_sql_password", "");
-    g_pSqlDatabase = register_cvar("cod_sql_database", "codmod");
+    g_pSqlDatabase = register_cvar("cod_sql_database", "");
     g_pSqlPort = register_cvar("cod_sql_port", "3306");
 
     set_pcvar_flags(g_pSqlPassword, FCVAR_PROTECTED);
-    log_amx("[COD MOD][SQL] Plugin magazynu danych zaladowany.");
+    log_amx("[COD MOD][SQL] Plugin magazynu danych zaladowany (v%s).", PLUGIN_VERSION);
 }
 
-public plugin_cfg()
+// Ten forward uruchamia sie po wykonaniu server.cfg, amxx.cfg i konfiguracji mapy.
+public OnConfigsExecuted()
 {
     new host[64];
     new user[64];
@@ -42,17 +44,26 @@ public plugin_cfg()
     get_pcvar_string(g_pSqlDatabase, database, charsmax(database));
     get_pcvar_string(g_pSqlPort, port, charsmax(port));
 
+    log_amx("[COD MOD][SQL] Konfiguracja odczytana: host='%s', user='%s', database='%s', port='%s', haslo=%s.",
+        host, user, database, port, password[0] ? "USTAWIONE" : "PUSTE");
+
     if (!host[0] || !user[0] || !database[0] || !port[0])
     {
-        log_amx("[COD MOD][SQL] Brak wymaganej konfiguracji polaczenia. Sprawdz cod_sql_*.");
+        log_amx("[COD MOD][SQL] Brak wymaganych wartosci. Sprawdz, czy server.cfg wykonuje: exec sql.cfg");
         return;
     }
 
     portNumber = str_to_num(port);
     if (portNumber < 1 || portNumber > 65535)
     {
-        log_amx("[COD MOD][SQL] Nieprawidlowy port MySQL: %s.", port);
+        log_amx("[COD MOD][SQL] Nieprawidlowy port SQL: %s.", port);
         return;
+    }
+
+    if (g_hSqlTuple != Empty_Handle)
+    {
+        SQL_FreeHandle(g_hSqlTuple);
+        g_hSqlTuple = Empty_Handle;
     }
 
     // SQLx odczytuje port z pierwszego argumentu w formacie host:port.
@@ -65,9 +76,12 @@ public plugin_cfg()
         return;
     }
 
-    SQL_SetCharset(g_hSqlTuple, "utf8mb4");
+    if (!SQL_SetCharset(g_hSqlTuple, "utf8mb4"))
+    {
+        log_amx("[COD MOD][SQL] Ostrzezenie: nie udalo sie ustawic zestawu znakow utf8mb4.");
+    }
 
-    log_amx("[COD MOD][SQL] Sprawdzanie polaczenia z MySQL...");
+    log_amx("[COD MOD][SQL] Wysylam test polaczenia do serwera bazy danych...");
     SQL_ThreadQuery(g_hSqlTuple, "OnDatabasePing", "SELECT 1");
 }
 
@@ -75,11 +89,12 @@ public OnDatabasePing(failState, Handle:query, error[], errorCode, data[], dataS
 {
     if (failState == TQUERY_SUCCESS)
     {
-        log_amx("[COD MOD][SQL] Polaczenie z MySQL dziala poprawnie.");
+        log_amx("[COD MOD][SQL] Polaczenie z baza danych dziala poprawnie.");
     }
     else
     {
         log_amx("[COD MOD][SQL] Blad polaczenia/zapytania (kod %d): %s", errorCode, error);
+        log_amx("[COD MOD][SQL] Dla MariaDB/MySQL sprawdz host, port, uprawnienia i metode uwierzytelniania konta.");
     }
 
     // SQL_ThreadQuery zarzadza uchwytem zapytania. Nie zwalniamy go recznie.
