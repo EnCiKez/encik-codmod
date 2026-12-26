@@ -1,7 +1,7 @@
-# Configuration
+# Konfiguracja
 
-Store safe, documented configuration templates here.
+W tym katalogu przechowujemy bezpieczne, opisane przykłady konfiguracji serwera i pluginów.
 
-Never commit production passwords, RCON credentials, database credentials, private keys or live server-specific secrets. Use placeholders in examples and keep local secret files outside version control.
+Nie zapisujemy tutaj produkcyjnych haseł, danych RCON, danych dostępowych do bazy, kluczy prywatnych ani sekretów serwera. W przykładach stosujemy wartości zastępcze, a lokalne pliki z sekretami przechowujemy poza repozytorium.
 
-Numeric gameplay settings must not be invented. Add a setting only after its behavior and default have been approved in `docs/specification.md`.
+Nie wymyślamy wartości liczbowych mechanik. Ustawienie dodajemy dopiero po zatwierdzeniu jego działania i wartości domyślnej w specyfikacji projektu.
