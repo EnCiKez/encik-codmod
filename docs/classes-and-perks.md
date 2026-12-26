@@ -1,110 +1,88 @@
-# Klasy i perki
+# Klasy i perki COD MOD by EnCiK
 
-Dokument opisuje zatwierdzone założenia systemu klas i perków w COD MOD by EnCiK. Konkretne wartości obrażeń, szans, bonusów i pełna lista nazw wymagają osobnego balansu oraz testów. Nie należy dopisywać ich do kodu na podstawie domysłów.
+## Źródło konfiguracji
 
-## 1. Założenia wspólne
+Pełne katalogi są przechowywane jako dane maszynowe:
+- `configs/classes.json` - 16 klas startowych oraz premium GOAT.
+- `configs/perks.json` - 60 unikalnych perków, efekty, kategorie i rzadkości.
+- `data/migrations/003_classes_perks_inventory.sql` - tabele profili klas, ekwipunku, handlu i rynku.
 
-- Tryb rozgrywki: Team Deathmatch (CT kontra TT).
-- Maksymalny poziom postaci: 67 000.
-- Styl projektu: humor internetowy, TikTok/brainrot, klasyczne memy i polski humor.
-- Rozwój ma być prosty do zrozumienia, ale dawać dużo kombinacji.
-- Możliwe są bardzo wytrzymałe postacie, również buildy osiągające około 15 000 HP i więcej. Wymaga to mechanik ofensywnych oraz kontroli balansu, aby pojedynki nie trwały bez końca.
+Nazwy, identyfikatory i wartości w JSON są źródłem prawdy dla przyszłego pluginu AMXX. Nie należy duplikować tych definicji w kilku plikach Pawn.
 
-## 2. System klas
+## 1. Klasy
 
-### Klasy startowe
+Na start jest 16 klas, wszystkie dostępne bez wymagań poziomowych. Każda ma Double Jump. Wybrana klasa aktywuje się po odrodzeniu. Katalog zawiera:
 
-- Na start przewidziano 16 klas.
-- Wszystkie 16 klas jest dostępnych od początku. Nie trzeba ich odblokowywać poziomem.
-- Gracz wybiera klasę z menu.
-- Klasę można zmienić w dowolnym momencie, ale wybór zapisuje się jako oczekujący. Nowa klasa zaczyna działać dopiero po najbliższym odrodzeniu.
-- Każda klasa powinna mieć własną tożsamość: zestaw broni lub preferowany styl walki oraz charakterystyczne bonusy.
-- Klasy muszą pozostać użyteczne w TDM. Żadna nie może być obowiązkowym wyborem ani całkowicie dominować pozostałych.
+| Klasa | Główna broń | Charakter |
+|---|---|---|
+| RIZZLER | Deagle | ofensywa i headshoty |
+| SKIBIDI | MP5 Navy | mobilność |
+| SIGMA | AK-47 | stabilny pojedynek |
+| NPC | M4A1 | wytrzymałość |
+| GYATT | XM1014 | bliski dystans |
+| GOOFY | AUG | małe premie bojowe |
+| FANUM TAX | Famas | ekonomia |
+| SIGMA MALE | AWP | kontrola dystansu |
+| RIZZ GOD | Scout | precyzja |
+| OHIO FINAL BOSS | M249 | duże HP, mniejsza szybkość |
+| GIGACHAD | M3 | walka frontowa |
+| DELULU | Galil | ryzyko i nagroda |
+| MEWING | Five-SeveN | celność |
+| YAPPER | P90 | wsparcie |
+| BRO IS COOKED | G3SG1 | przebijanie pancerza |
+| SIX SEVEN | M4A1 | wszechstronność |
 
-### Nazewnictwo i klimat
+Wartości bonusów są w `configs/classes.json`. To bazowy profil testowy. Balans trzeba sprawdzić w grze przed produkcyjnym włączeniem.
 
-Nazwy mają łączyć trendy TikToka, brainrot, memy i polski humor. Zatwierdzone przykłady kierunku nazewnictwa to: RIZZLER, SKIBIDI, SIGMA i NPC. Motyw SIX SEVEN / 67 może pojawiać się w nazwach, opisach i elementach progresji.
+### Klasa premium
 
-Powyższe nazwy są przykładami zaakceptowanego stylu, a nie kompletną listą 16 klas. Konkretne nazwy, bronie, bonusy i parametry każdej klasy należy zatwierdzić w osobnym katalogu.
+**GOAT** jest klasą premium poza pulą 16 klas startowych. Ma mocniejsze premie i wymaga osobnego testu balansu. Zakup klasy nie nadaje flag AMXX ani uprawnień administracyjnych.
 
-### Klasy premium
+## 2. Perki
 
-- Planowane są klasy premium kupowane bezpośrednio za prawdziwe pieniądze.
-- Przykładowa klasa premium: GOAT.
-- Klasy premium mogą być mocne i atrakcyjne, ale muszą być balansowane. Zakup nie może oznaczać automatycznej wygranej ani łamać rozgrywki.
-- Dostęp premium i uprawnienia administracyjne to osobne systemy. Klasa premium nie nadaje uprawnień na serwerze.
+Katalog zawiera 60 unikalnych perków w sześciu kategoriach:
 
-## 3. Statystyki i wytrzymałość
+- **Ofensywne:** Glass Cannon, Head Hunter, Executioner, Armor Breaker, Last Bullet, Close Quarters, Long Shot, Double Tap, Revenge Arc, Finisher.
+- **Defensywne:** Iron Skin, Kevlar Plus, Second Wind, Stubborn, Blast Padding, Flash Resist, Smoke Runner, Clutch Guard, Phoenix, Unyielding.
+- **Mobilność:** Quick Feet, Bunny Hop, Lightweight, Fast Hands, Quick Scope, Side Step, Extra Bounce, Silent Steps, Runner's High, Escape Plan.
+- **Ekonomia:** Aura Hunter, Headshot Bonus, Assist Share, Lucky Drop, Mission Minded, Aura Magnet, Thrifty, Streak Bonus, Daily Grind, Scavenger.
+- **Użytkowe:** Steady Aim, Ammo Saver, Tracker, Medic, Grenadier, Utility Belt, Spotter, Boss Slayer, Boss Proof, Combo Master.
+- **Specjalne:** Crit Chance, Crit Power, Lucky Seven, Near Death, Overclock, Life Siphon, Unstoppable, Jackpot Six Seven, One More Try, Brainrot Mode, Plot Armor.
 
-System ma pozwalać na mocne, wyspecjalizowane buildy, w tym postacie z bardzo dużą liczbą punktów zdrowia. Przykładowy kierunek to 15 000 HP lub więcej.
+Pełne identyfikatory, opisy, kategorie, rzadkości i wartości efektów znajdują się w `configs/perks.json`.
 
-Wysokie HP musi być równoważone przez mechaniki ofensywne, ograniczenia i kontrę. Wśród rozważanych mechanik są efekty szansowe, np. 1/12 lub 1/7 na uruchomienie specjalnego efektu eliminującego przeciwnika. To przykłady kierunku mechaniki, a nie zatwierdzone wartości dla konkretnej klasy lub perku.
+## 3. Sloty i ekwipunek
 
-Nie wolno wdrażać losowej eliminacji bez:
-- jasnego komunikatu i opisu działania,
-- kontroli częstotliwości aktywacji,
-- testów wpływu na TDM,
-- zabezpieczenia przed wielokrotnym naliczaniem efektu w jednym zdarzeniu.
+- Zwykły gracz: 2 aktywne perki.
+- VIP: 3 aktywne perki.
+- Perki zdobywa się z dropów, sklepu za AURĘ i skrzynek.
+- Handel między graczami jest dozwolony.
+- Duplikat tego samego perku nie tworzy drugiej kopii. Próba ponownego przyznania jest odrzucana.
+- Reroll jest przewidziany jako operacja wymiany/losowania perku.
+- Wystawiony na rynku perk jest blokowany w ekwipunku sprzedawcy.
+- Zakup na rynku musi przenosić perk i AURĘ w jednej transakcji.
+- Operacje muszą mieć identyfikatory idempotencji, aby ponowienie zapytania nie duplikowało nagrody ani transakcji.
 
-## 4. System perków
+## 4. Ważne ograniczenia implementacyjne
 
-### Kolekcja i wyposażenie
+Katalog JSON i migracja SQL przygotowują definicje oraz trwałe struktury danych. Nie oznacza to jeszcze, że serwer AMXX obsługuje wszystkie mechaniki. Potrzebny jest plugin runtime, który:
+1. wczytuje lub kompiluje katalog klas i perków,
+2. pokazuje menu klas i ekwipunku,
+3. aktywuje zmianę klasy przy respawnie,
+4. stosuje efekty perków w odpowiednich hookach obrażeń, śmierci, przeładowania i ruchu,
+5. zapisuje ekwipunek i loadout przez SQLx,
+6. obsługuje drop, sklep, skrzynki, reroll i handel,
+7. waliduje sloty VIP po stronie serwera,
+8. respektuje limity aktywacji efektów losowych.
 
-- Początkowy katalog ma obejmować 60 perków.
-- Zwykły gracz może mieć aktywne 2 perki jednocześnie.
-- VIP może mieć aktywne 3 perki jednocześnie.
-- Perki tworzą build postaci i powinny uzupełniać styl wybranej klasy.
-- Efekty perków muszą być czytelne i możliwe do sprawdzenia przez serwer.
+Nie należy wrzucać samego JSON do katalogu AMXX plugins i oczekiwać, że mechaniki zaczną działać. Przed uruchomieniem na serwerze wymagany jest kod Pawn, kompilacja i testy na kopii serwera.
 
-### Zdobywanie perków
+## 5. Bezpieczeństwo i balans
 
-Perki można zdobywać na kilka sposobów:
-- dropy za zabójstwa,
-- sklep za walutę AURA,
-- skrzynki i nagrody specjalne.
-
-Szanse dropu, ceny, zawartość skrzynek i wagi losowania wymagają osobnego balansu. Losowanie musi odbywać się po stronie serwera.
-
-### Duplikaty, handel i reroll
-
-- Handel perkami między graczami jest dozwolony.
-- Duplikaty zdobyte przez gracza przepadają. Nie tworzą kolejnej kopii przedmiotu.
-- Dostępny będzie reroll, czyli ponowne losowanie lub zmiana perku zgodnie z regułami systemu.
-- Operacje handlu, zakupu, dropu i reroll muszą być atomowe i zapisywane trwale, aby uniknąć duplikowania przedmiotów przy lagach, rozłączeniu lub ponownym wysłaniu żądania.
-
-### Projektowanie efektów
-
-Katalog powinien mieszać perki ofensywne, defensywne, mobilnościowe, ekonomiczne i użytkowe. To kategorie porządkujące przyszłą listę, a nie zatwierdzenie konkretnych efektów.
-
-Każdy perk powinien mieć:
-1. unikalny identyfikator techniczny,
-2. nazwę widoczną dla gracza,
-3. krótki opis działania,
-4. kategorię i poziom rzadkości,
-5. parametry efektu,
-6. zasady łączenia z klasami i innymi perkami,
-7. informację o ograniczeniach lub czasie odnowienia.
-
-Nazwy perków mają trzymać się humorystycznego stylu projektu. Zatwierdzony przykład klimatu nazwy: BRO IS COOKED. Pełne 60 nazw i ich konkretne efekty pozostają do opracowania i zatwierdzenia.
-
-## 5. Zasady balansu
-
-- Klasa i perki nie mogą tworzyć kombinacji, która daje stałą, niekontrowaną przewagę.
-- Bonusy procentowe, szanse aktywacji i wartości HP muszą mieć limity.
-- Efekty tego samego rodzaju muszą mieć jasno określone zasady: sumowanie, mnożenie albo wybór silniejszego efektu.
-- Losowe efekty muszą być mierzalne w testach.
-- VIP i klasy premium mogą dawać dodatkowe możliwości, ale nie mogą omijać zabezpieczeń ani zasad serwera.
-- Każda zmiana parametrów powinna być zapisana w dokumentacji i przetestowana.
-
-## 6. Co pozostaje do ustalenia
-
-Poniższe elementy nie mają jeszcze zatwierdzonych szczegółów:
-- pełna lista 16 klas wraz z bronią i bonusami,
-- pełna lista 60 perków wraz z efektami,
-- konkretne wartości statystyk i limity,
-- rzadkości perków oraz szanse dropu,
-- ceny w sklepie i koszt rerolla,
-- dokładne zasady łączenia efektów klas i perków,
-- parametry i ograniczenia efektów szansowych.
-
-Do czasu zatwierdzenia tych danych są one specyfikacją otwartą. Kod nie powinien zawierać przypadkowych wartości zastępczych.
+- Klient nie może przesyłać własnych wartości obrażeń, nagród, salda AURA ani zawartości ekwipunku.
+- Wszystkie losowania odbywają się po stronie serwera.
+- Efekty krytyczne, lifesteal, Plot Armor i Lucky Seven muszą mieć limity częstotliwości.
+- Efekty ekonomiczne muszą mieć limity i nie mogą tworzyć nieskończonego źródła AURY.
+- Efekty zależne od misji, bossów, skrzynek lub HUD wymagają obecności odpowiedniego modułu.
+- Bonusy klas, perków, VIP i gildii muszą być sumowane według jednego, centralnego algorytmu limitów.
+- Wartości w JSON są bazą do testów i mogą wymagać korekty po testach TDM.
