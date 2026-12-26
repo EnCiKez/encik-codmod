@@ -3,7 +3,7 @@
 Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 
 ## Stan projektu
-- Etap: fundamenty i specyfikacja techniczna
+- Etap: fundamenty i pierwszy moduł połączenia z bazą
 - Wymagane środowisko dla obecnego rdzenia: AMX Mod X 1.9 lub nowszy
 - Gra: Counter-Strike 1.6
 - Główny tryb: Team Deathmatch (CT kontra TT)
@@ -13,7 +13,7 @@ Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 - Aktywne perki: 2 zwykły gracz / 3 VIP
 - Model EXP: do decyzji
 
-To repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacji. Mechaniki oznaczone jako nierozstrzygnięte nie mogą być wdrażane na podstawie wymyślonych wartości.
+Repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacji. Mechaniki oznaczone jako nierozstrzygnięte nie mogą być wdrażane na podstawie wymyślonych wartości.
 
 ## Planowane systemy
 - Team Deathmatch, automatyczne odradzanie i głosowanie na mapę
@@ -31,7 +31,7 @@ To repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokument
 - scripting/ - kod źródłowy Pawn dla AMX Mod X
 - configs/ - przykładowe konfiguracje
 - data/ - dokumentacja danych i migracje bazy
-- tests/ - plan testów i kontrole automatyczne
+- tests/ - plan testów
 
 ## Zasady pracy
 1. Wdrażamy jeden podsystem na raz.
@@ -43,7 +43,7 @@ To repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokument
 7. Każdy plugin testujemy przed uruchomieniem na serwerze produkcyjnym.
 
 ## Środowisko
-Docelowo używamy AMX Mod X i języka Pawn. Dokładne wersje AMX Mod X, kompilatora, ReHLDS i ReGameDLL ustalimy przed pierwszą kompilacją produkcyjną.
+Docelowo używamy AMX Mod X i języka Pawn. Wymagany jest moduł SQLx. Dokładne wersje AMX Mod X, kompilatora, ReHLDS i ReGameDLL ustalimy przed pierwszą kompilacją produkcyjną.
 
 ## Aktualny stan
-Repozytorium zawiera dokumentację oraz początkowy plugin bazowy. Serwer gry nie został zainstalowany. Kod wymaga kompilacji i testów na docelowym środowisku.
+W repozytorium znajduje się cod_core.sma oraz pierwszy cod_storage.sma. Moduł storage wykonuje asynchroniczny test połączenia MySQL przez SQLx; nie zapisuje jeszcze profili ani ekonomii. Pierwsza migracja tworzy tabele graczy, portfeli i podstawowych statystyk. Kod nie został jeszcze skompilowany ani uruchomiony na serwerze gry. Serwer gry nie został zainstalowany.
