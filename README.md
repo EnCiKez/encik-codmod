@@ -3,7 +3,7 @@
 Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 
 ## Stan projektu
-- Etap: fundamenty i pierwszy moduł połączenia z bazą
+- Etap: fundamenty bazy danych; migracja 002 i testy transakcji AURA w przygotowaniu do weryfikacji CI
 - Wymagane środowisko dla obecnego rdzenia: AMX Mod X 1.9 lub nowszy
 - Gra: Counter-Strike 1.6
 - Główny tryb: Team Deathmatch (CT kontra TT)
