@@ -6,12 +6,15 @@
 - Pawn jako język źródłowy, kompilowany do plików AMXX.
 - Kod obecnego rdzenia korzysta z callbacku client_disconnected, dlatego wymagane środowisko to AMX Mod X 1.9 lub nowsze. Wersja 1.8.3-dev również udostępnia ten callback, ale nie jest stabilną wersją docelową. AMXX 1.8.2 nie obsługuje client_disconnected. Jeśli projekt ma wspierać 1.8.2, trzeba zastosować zgodny callback client_disconnect i sprawdzić zachowanie na tej wersji.
 - Zgodność z ReHLDS i ReGameDLL zostanie sprawdzona przed wdrożeniem.
-- Wybrany silnik trwałej bazy danych: MySQL.
-- Połączenie pluginów AMX Mod X z MySQL opieramy na module SQLx.
+- Wybrany silnik trwałej bazy danych: MySQL/MariaDB, z MariaDB 10.11 LTS lub nowszą jako pierwszym środowiskiem docelowym.
+- AMX Mod X SQLx używa stosu klienckiego, którego zgodność z domyślnym uwierzytelnianiem MySQL 8 `caching_sha2_password` nie jest jeszcze potwierdzona. Nie wdrażamy MySQL 8 bez testu połączenia na docelowym binarium i właściwego pluginu uwierzytelniania konta.
+- Połączenie pluginów AMX Mod X z bazą opieramy na module SQLx.
 - Pierwszy plugin `cod_storage.sma` wykonuje asynchroniczny test `SELECT 1`. Na tym etapie nie zapisuje jeszcze profili ani ekonomii.
 - Dane dostępowe są przekazywane przez lokalne cvars `cod_sql_*`; hasło ma flagę `FCVAR_PROTECTED` i nie trafia do repozytorium.
+- Plugin odczytuje konfigurację w `OnConfigsExecuted()`, po wykonaniu plików konfiguracyjnych serwera i mapy. Loguje niesekretne wartości diagnostyczne przed próbą połączenia.
 - Port jest przekazywany w pierwszym argumencie SQLx jako `host:port`, zgodnie z API modułu; osobny argument portu nie istnieje.
 - Zestaw znaków połączenia jest ustawiany na `utf8mb4`.
+- Serwer bazy musi mieć strefę czasową UTC: `default-time-zone = '+00:00'`. Zapytanie kontrolne: `SELECT @@global.time_zone, @@session.time_zone, NOW(), UTC_TIMESTAMP();`.
 - Szczegóły puli połączeń, ponawiania połączeń i kolejkowania zapisów wymagają implementacji przed uruchomieniem systemu profili.
 
 ## Podział na pluginy
@@ -36,9 +39,9 @@ To planowany podział, a nie informacja, że wszystkie pluginy już istnieją. P
 - Stosujemy bezpieczne przekazywanie parametrów SQL i wersjonowanie schematu.
 - Pliki migracji SQL przechowujemy w katalogu data/migrations/. Nie umieszczamy migracji bezpośrednio w data/, ponieważ reguła ignorowania plików SQL w katalogu głównym data/ jest celowa dla lokalnych danych uruchomieniowych.
 - Zakupy, transfery perków, stawki gildii i odbiór nagród muszą korzystać z transakcji MySQL.
-- Schemat MySQL musi być wersjonowany migracjami w `data/migrations/`.
+- Schemat bazy musi być wersjonowany migracjami w `data/migrations/`.
 - Obsługa nagród musi być odporna na wielokrotne wywołanie.
-- Znaczniki czasu zapisujemy w UTC.
+- Znaczniki czasu zapisujemy w UTC. Wymaga to ustawienia strefy czasowej serwera bazy i potwierdzenia jej zapytaniem kontrolnym.
 - Konfigurację oddzielamy od kodu.
 - Nie zapisujemy w repozytorium działających baz, haseł ani sekretów serwera.
 - Serwer jest źródłem prawdy dla obrażeń, zabójstw, sald i własności przedmiotów.
@@ -46,8 +49,8 @@ To planowany podział, a nie informacja, że wszystkie pluginy już istnieją. P
 
 ## Liczby i zakresy
 - Pawn w AMX Mod X używa 32-bitowej komórki ze znakiem. Maksymalna dodatnia wartość pojedynczej komórki to 2 147 483 647.
-- Nie wolno bez analizy przechowywać całkowitego EXP jako zwykłej 32-bitowej sumy. Przy 67 000 poziomów średnio około 32 000 EXP na poziom niemal wyczerpuje cały dodatni zakres komórki. Rzeczywista krzywa może łatwo go przekroczyć.
-- Przed implementacją rozwoju postaci trzeba wybrać bezpieczny model: np. EXP bieżącego poziomu plus osobny poziom, reprezentację wieloczęściową albo przechowywanie dużych sum w SQL BIGINT z bezpieczną konwersją. Nie zakładać, że typ BIGINT w bazie automatycznie rozwiązuje ograniczenia Pawn.
+- Nie wolno bez analizy przechowywać całkowitego EXP jako zwykłej 32-bitowej sumy. Przy 67 000 poziomach średnio około 32 000 EXP na poziom niemal wyczerpuje cały dodatni zakres komórki. Rzeczywista krzywa może łatwo go przekroczyć.
+- Przed implementacją rozwoju postaci trzeba wybrać bezpieczny model: np. EXP bieżącego poziomu plus osobny poziom, reprezentację wieloczęściową albo przechowywanie dużych sum w SQL BIGINT z bezpieczną konwersją. Не zakładać, że typ BIGINT w bazie automatycznie rozwiązuje ograniczenia Pawn.
 - Każde mnożenie, dodawanie nagród i obliczanie progów musi być sprawdzone pod kątem przepełnienia.
 - Standardowy wskaźnik zdrowia CS 1.6 nie jest wystarczającym interfejsem dla wartości HP powyżej 255. Dla dużych pul HP projekt musi mieć własny licznik HUD, a logika HP musi być testowana niezależnie od prezentacji.
 
