@@ -1,223 +1,191 @@
-# Gameplay specification
+# Specyfikacja rozgrywki COD MOD by EnCiK
 
-This document records approved design decisions. Anything explicitly listed as undecided requires a decision before implementation.
+Ten dokument jest źródłem zatwierdzonych decyzji dotyczących rozgrywki. Wartości i mechaniki oznaczone jako nierozstrzygnięte wymagają decyzji właściciela przed implementacją.
 
-## 1. Identity and core mode
+## 1. Podstawy serwera
+- Gra: Counter-Strike 1.6.
+- Tryb: Team Deathmatch, CT kontra TT.
+- Nieustanna walka i automatyczne odradzanie w losowych punktach.
+- Wynik drużynowy zależy od liczby zabójstw.
+- EXP i AURA są przyznawane za zatwierdzone aktywności, zabójstwa, asysty, misje i wydarzenia.
+- Standardowa mapa trwa 30 minut.
+- Po czasie gracze głosują: przedłużenie o 15 minut albo zmiana mapy.
+- Na jednej mapie można przeprowadzić maksymalnie jedno przedłużenie.
+- Głosowanie odbywa się spośród propozycji map. System ogranicza częste powtórki.
+- Administrator może ręcznie zmienić mapę.
 
-- Project: **COD MOD by EnCiK**
-- Game: Counter-Strike 1.6
-- Core mode: Team Deathmatch, CT versus TT.
-- Continuous combat with automatic respawn.
-- Randomized respawn points.
-- Team score is based on kills.
-- EXP and AURA are awarded for eligible gameplay activity and kill streaks.
-- Standard map duration: 30 minutes.
-- At map end, players vote to extend by 15 minutes or change map.
-- At most one extension per map.
-- Players vote among map candidates; avoid frequent map repeats.
-- Admins can change the map manually.
+## 2. Poziomy, EXP i profil
+- Maksymalny poziom: 67 000.
+- Każdy awans daje 5 punktów statystyk.
+- Komenda /freelvl daje jednorazowo na konto +1000 poziomów i 5000 punktów statystyk, z uwzględnieniem limitu 67 000.
+- Właściciel może przywrócić możliwość użycia /freelvl i zmienić wysokość nagrody.
+- Nagrody EXP:
 
-## 2. Progression and player profile
-
-- Maximum level: **67,000**.
-- 16 starting classes; all are available from the beginning with no level locks.
-- A player may select another class at any time; the new class activates on death/respawn.
-- Every level gained grants 5 stat points.
-- `/freelvl` grants +1,000 levels once per account and 5,000 stat points, subject to the 67,000 level cap.
-- The owner can reset eligibility and change the free-level reward.
-- Persistent profile fields: nickname, Steam avatar where available, level, EXP, class, guild and guild rank, kills, deaths, headshots, K/D, best kill streak, AURA, bosses defeated, badges/titles when implemented, first join date and time played.
-- Commands: `/profil`, `/profil <nick>`, `/toplvl`, `/topkill`, `/topkd`.
-- Leaderboards persist across map changes and restarts. Show the player's own rank. Display TOP 10 or TOP 15; exact count remains undecided.
-- `/toplvl` sorts by level, then EXP. Prestige is not currently an approved system.
-
-### EXP rewards approved
-
-| Action | Standard player | VIP |
+| Akcja | Zwykły gracz | VIP |
 |---|---:|---:|
-| Kill | 100 EXP | 150 EXP |
-| Headshot bonus | +50 EXP | +75 EXP |
-| Assist | 40 EXP | 60 EXP |
+| Zabójstwo | 100 EXP | 150 EXP |
+| Bonus za headshot | +50 EXP | +75 EXP |
+| Asysta | 40 EXP | 60 EXP |
 
-VIP values represent +50% for these actions. Mission and event rewards use their own configured rules. Overall level curve and stacking rules remain undecided.
+- VIP otrzymuje o 50% więcej EXP za wymienione akcje.
+- Krzywa wymaganego EXP, limity statystyk i zasady łączenia dodatkowych bonusów pozostają do ustalenia.
+- Profil pokazuje nick, avatar Steam jeśli dostępny, poziom, EXP, klasę, gildię i rangę, zabójstwa, zgony, headshoty, K/D, najlepszą serię, AURĘ, pokonanych bossów, odznaki i tytuły po wdrożeniu, datę pierwszego wejścia i czas gry.
+- Komendy: /profil, /profil <nick>, /toplvl, /topkill, /topkd.
+- Rankingi są trwałe, nie resetują się przy zmianie mapy ani restarcie i pokazują pozycję gracza.
+- Ranking ma prezentować TOP 10 lub TOP 15; dokładny wariant pozostaje do decyzji.
+- /toplvl sortuje po poziomie, a przy remisie po EXP. Prestiż nie został zatwierdzony.
 
-## 3. Classes, stats and combat
+## 3. Klasy i walka
+- Na start przewidziano 16 klas. Wszystkie są dostępne od początku, bez blokad poziomowych.
+- Gracz może wybrać inną klasę w dowolnym momencie. Zmiana aktywuje się po śmierci i odrodzeniu.
+- Motyw klas: memy, trendy TikTok, Brainrot i polski humor.
+- Ostateczne nazwy i zdolności klas wymagają zatwierdzenia.
+- Każda klasa ma Double Jump, czyli dwa skoki.
+- Klasy premium są osobnym zakupem za prawdziwe pieniądze, niezależnym od VIP.
+- Klasy premium mogą mieć silniejsze, unikalne zdolności, ale muszą mieć praktyczne kontry i rozsądny balans.
+- Projekt zakłada duże pule zdrowia, nawet ponad 15 000 HP.
+- Mechaniki natychmiastowego zabicia mogą współistnieć z dużym HP. Konkretne szanse i balans pozostają do ustalenia.
+- Broń i mapy mogą być klasyczne oraz niestandardowe.
+- System perków jest częścią moda.
 
-- Class theme: internet memes, TikTok trends, Brainrot and Polish humor.
-- 16 initial classes are planned; exact final names and abilities are not yet locked.
-- Premium classes are separate real-money purchases and distinct from VIP.
-- Premium classes may have stronger unique abilities, with practical counters and balance.
-- Every class has Double Jump (two jumps).
-- Large health pools are part of the design, potentially 15,000+ HP.
-- Special instant-kill mechanics may coexist with high HP; exact odds and balance are undecided.
-- Stat allocation: 5 points per level. Stat names, caps and formulas remain undecided.
-- Weapons and maps may mix classic and custom content.
-- Perks are supported.
+## 4. AURA, sklep i perki
+- Główna waluta: AURA.
+- AURA można zdobywać za zabójstwa, asysty, aktywność, misje i wydarzenia.
+- Waluta premium jest oddzielna i może być kupowana za prawdziwe pieniądze.
+- Sklep ma oferować losowy perk, przedmioty związane z EXP, boost życia/HP, boost obrażeń/DMG i żetony Lucky Wheel kupowane za AURĘ.
+- Ceny, wartości, czas działania i zasady kumulowania efektów pozostają do ustalenia.
+- Dodatkowe pomysły, takie jak EXP BOOST, AURA BOOST, LUCK BOOST, reset statystyk, SHIELD TOKEN, DOUBLE DROP, AURA MAGNET i REVIVE TOKEN, są propozycjami, a nie zatwierdzonymi funkcjami.
+- Perki można zdobywać z dropu za zabójstwa, sklepu za AURĘ i skrzynek.
+- Handel perkami między graczami jest dozwolony po potwierdzeniu obu stron i z zabezpieczeniami antyfraudowymi.
+- Duplikaty przepadają. Nie ma zatwierdzonej wymiany duplikatów na walutę ani ulepszania duplikatów.
+- Możliwa jest zmiana lub ponowne losowanie perku.
+- W ogólnym projekcie zatwierdzono 3 aktywne perki. VIP również opisano jako mającego 3 aktywne perki. Liczba miejsc dla zwykłego gracza i VIP-a wymaga doprecyzowania. Nie zakładać, że zwykły gracz ma 2 miejsca.
+- Początkowa liczba perków i poziomy rzadkości pozostają do ustalenia.
 
-## 4. AURA economy and shop
-
-- Main gameplay currency: **AURA**.
-- AURA sources include kills, assists, activity, missions and events.
-- A separate premium currency may be purchased with real money.
-- Shop inventory is intended to include perks, crates, random draws, rerolls and special items.
-- Economy requires anti-farming controls and currency sinks.
-- Prices, drop rates and most reward values remain undecided.
-
-### Perks
-
-- Players can obtain perks from kill drops, the AURA shop and crates.
-- Perk trading between players is supported, with confirmation from both sides and anti-fraud checks.
-- Duplicate perks are discarded; no duplicate conversion or upgrade system is approved.
-- Perk reroll/change is supported.
-- Three active perks were approved in the general design, but VIP was also described as having three active perks. The standard-player versus VIP slot count is unresolved. Do not assume standard players have two slots.
-- Initial perk count and rarity tiers remain undecided.
-
-### Perk marketplace
-
-- Command: `/rynek`.
-- Players list owned perks for AURA; a listed perk is locked in the seller's inventory.
-- A perk cannot be listed twice.
-- Purchase transfers the perk to the buyer and AURA to the seller atomically.
-- Support purchase confirmation, own-listing cancellation, transaction history, search, rarity filters and price/newest sorting.
-- A 5% sale fee is removed from circulation.
-- Maximum active listings remains undecided.
+### Rynek perków
+- Komenda /rynek.
+- Gracz wystawia posiadany perk za AURĘ. Wystawiony przedmiot zostaje zablokowany w jego ekwipunku.
+- Tego samego perku nie można wystawić ponownie.
+- Zakup przenosi perk do kupującego, a AURĘ do sprzedającego w jednej transakcji.
+- Rynek obsługuje potwierdzanie zakupu, anulowanie własnej oferty, historię, wyszukiwanie, filtrowanie rzadkości i sortowanie po cenie lub dacie.
+- Prowizja wynosi 5% i jest usuwana z obiegu.
+- Maksymalna liczba aktywnych ofert pozostaje do ustalenia.
 
 ### Lucky Wheel
-
-- Command: `/wheel`.
-- Animation is visible only to the player who is spinning.
-- No daily or weekly spin limit.
-- A spin consumes one Lucky Wheel token.
-- Tokens are purchased for AURA in `/sklep`.
-- Unused tokens remain in inventory.
-- Server determines and records the result before the animation starts; animation only presents the result.
-- Other players do not see the animation. A server-wide announcement may be shown for a JACKPOT SIX SEVEN result.
-- Token price and wheel reward table remain undecided.
-
-### Shop items under consideration
-
-Approved shop concept includes random perk, EXP-related items, HP/life boost, damage boost and Lucky Wheel tokens. Additional suggestions such as EXP BOOST, AURA BOOST, crates, perk reroll, LUCK BOOST, stat reset, shield token, DOUBLE DROP, AURA MAGNET and revive token are proposals only until explicitly approved. Durations, stacking, prices and exact effects must be decided first.
+- Komenda /wheel.
+- Animację widzi wyłącznie osoba losująca.
+- Brak dziennego i tygodniowego limitu losowań.
+- Jedno losowanie zużywa jeden żeton Lucky Wheel.
+- Żetony kupuje się za AURĘ w /sklep, a niewykorzystane pozostają w ekwipunku.
+- Serwer ustala i zapisuje wynik przed animacją. Animacja wyłącznie prezentuje ustalony wynik.
+- Pozostali gracze nie widzą animacji. Przy JACKPOT SIX SEVEN może pojawić się komunikat dla całego serwera.
+- Cena żetonu i tabela nagród pozostają do ustalenia.
 
 ## 5. VIP
+VIP jest osobnym zakupem, niezależnym od klas premium.
+- VIP ma Triple Jump, czyli trzy skoki. Zwykłe klasy mają Double Jump.
+- Prędkość ruchu VIP jest zwiększona o 10%.
+- Przy każdym odrodzeniu VIP otrzymuje HE, 2 Flashbang i Smoke.
+- VIP otrzymuje dodatkową walutę za zabójstwo i większą premię za headshot. Rodzaj waluty i kwoty pozostają do ustalenia.
+- Status VIP jest widoczny w tabeli wyników.
+- Komunikaty informują o wejściu i wyjściu VIP-a.
+- /vips pokazuje obecnych VIP-ów, a /vip opisuje korzyści.
+- Nagrody EXP VIP określono w sekcji 2.
+- Czas trwania VIP-a, cena i warianty pakietów pozostają do ustalenia.
 
-VIP is a separate purchase from premium classes.
+## 6. Gildie i AURA WAR
+### Gildie
+- Zakładanie gildii z nazwą, tagiem i emblematem.
+- Zaproszenia, usuwanie członków i role: Lider, Zastępca, Oficer, Członek.
+- Własny poziom, EXP, bank, wspólne misje, statystyki i rankingi.
+- Ranking uwzględnia wygrane wojny, zabójstwa, aktywność i najlepszego gracza gildii.
+- Waluty gildii: AURA i GP, czyli punkty gildyjne.
+- GP zdobywa się za wojny, wspólne misje, aktywność i wydarzenia. Wydaje się je na rozwój, emblematy, ulepszenia i dodatki.
 
-Approved benefits:
-- Triple Jump (three jumps); standard classes have Double Jump.
-- +10% movement speed.
-- HE + 2 Flashbangs + Smoke on every respawn.
-- Additional money/currency for kills and a larger headshot reward; exact currency and amounts remain undecided.
-- VIP status in scoreboard.
-- Join and leave announcements.
-- `/vips` lists online VIPs.
-- `/vip` explains benefits.
-- VIP EXP rewards are specified in section 2.
+### Ulepszenia gildii
+- Zatwierdzone kategorie: zdrowie, pancerz i szybkość poruszania się.
+- Ulepszenia stale działają na członków, również podczas AURA WAR.
+- Wojna nie wyłącza, nie zmniejsza ani nie resetuje ulepszeń.
+- Wartości, limity i koszty GP pozostają do ustalenia.
+- Należy zapobiec niekontrolowanemu łączeniu bonusów z klasami, perkami, statystykami i VIP-em.
 
-VIP duration, price and package tiers remain undecided.
+### AURA WAR
+- Lider lub Zastępca może wypowiedzieć wojnę albo przyjąć wyzwanie.
+- Gildia wyzywająca wybiera cel zabójstw, np. 100, 250, 500 lub 1000, oraz stawkę AURY.
+- Obie gildie muszą postawić identyczną stawkę. Po zaakceptowaniu AURA jest blokowana w obu bankach.
+- Wygrywa gildia, która jako pierwsza osiągnie cel. Zwycięzca otrzymuje całą pulę.
+- Liczą się zabójstwa członków gildii na graczach przeciwnej drużyny TDM, a nie tylko na członkach rywalizującej gildii.
+- Zabójstwa własnej drużyny nie są liczone.
+- Wojna nie ma limitu czasu i trwa mimo zmiany mapy, restartu mapy, restartu serwera i ponownego uruchomienia pluginu.
+- Stan i wyniki są trwale zapisywane w bazie.
+- Po rozpoczęciu nie można zmienić celu ani stawki.
+- Obowiązuje ochrona przed farmieniem tych samych graczy.
+- System przechowuje historię wojen, stawek, wyników i zwycięstw.
+- Po rozstrzygnięciu nagroda jest wypłacana automatycznie.
+- Status i postęp wojny są widoczne w HUD oraz menu gildii.
 
-## 6. Guilds and AURA WAR
+## 7. PLAYER BOSS
+- Administrator ze specjalną flagą uruchamia /boss.
+- Komenda otwiera menu wyboru gracza. Administrator może wybrać dowolnego gracza, również siebie.
+- Wprowadzenie obejmuje krótkie przyciemnienie ekranu, efekty dźwiękowe i komunikat.
+- Boss ma osobną, dużą pulę HP. Obrażenia są liczone niezależnie od standardowego HP gracza.
+- Podczas wydarzenia obrażenia między zwykłymi graczami są wyłączone. Wszyscy atakują bossa.
+- System zapisuje rzeczywiste obrażenia każdego uczestnika.
+- EXP i AURA są przyznawane proporcjonalnie do obrażeń. Ostatni cios i pokonanie bossa dają dodatkowe nagrody.
+- Zabezpieczenia blokują samodzielne farmienie, podwójne nagrody i ponowne odbieranie nagrody po wyjściu oraz powrocie.
+- Pasek zdrowia bossa jest widoczny dla wszystkich.
+- Po zakończeniu wraca zwykły TDM.
+- Na każde wydarzenie losowane są 3 z 6 zdolności:
+  1. RAGE MODE: zwiększa obrażenia.
+  2. REGENERATION: odnawia część HP.
+  3. GROUND SLAM: odpycha pobliskich graczy.
+  4. DARKNESS: na krótko ogranicza widoczność.
+  5. SHIELD: na krótko zmniejsza otrzymywane obrażenia.
+  6. FINAL FORM: wzmacnia bossa po spadku HP poniżej określonego progu.
+- HP, czas, czasy odnowienia i nagrody pozostają do ustalenia.
 
-Guild system:
-- Create guild with name, tag and emblem.
-- Invitations, member removal and roles: Leader, Deputy, Officer, Member.
-- Guild level, EXP, bank, shared missions, statistics and rankings.
-- Guild ranking includes wars won, kills, activity and best guild player.
-- Guild currencies: AURA and GP (guild points).
-- GP sources: wars, shared missions, activity and events.
-- GP spends: guild development, emblems, upgrades and extras.
+## 8. Misje i nagrody dzienne
+- Misje dzienne, tygodniowe i wydarzeniowe.
+- Nagrody mogą obejmować AURĘ, EXP, perki, skrzynki i przedmioty specjalne.
+- Komenda /misje pokazuje postęp. Nagroda jest przyznawana automatycznie po ukończeniu.
+- /daily uruchamia system nagród za kolejne dni logowania.
+- Siódmy dzień ma specjalną nagrodę.
+- Nagrody mogą obejmować AURĘ, EXP, perki i skrzynki.
+- Seria i odbiór są zapisywane trwale, a system blokuje wielokrotne odbieranie tej samej nagrody.
 
-Guild upgrades:
-- Health, armor and movement are approved upgrade categories.
-- Upgrades apply persistently to members, including during AURA WAR.
-- War does not disable, reduce or reset upgrades.
-- Exact values, caps and GP costs remain undecided.
-- Avoid uncontrolled stacking with classes, perks, stats and VIP.
+## 9. Komunikaty za zabójstwa
+- Specjalne komunikaty za zwykłe zabójstwa, headshoty i zabicie bossa.
+- Rzadkie losowe teksty i dźwięki.
+- Gracz może włączyć lub wyłączyć komunikaty.
+- Właściciel może dodawać własne teksty i nimi zarządzać.
+- Przykładowy styl: BRO IS COOKED, ALE GO UGOTOWAŁ, SIX SEVEN MOMENT, SKILL ISSUE.
 
-AURA WAR:
-- A guild Leader or Deputy can declare a war or accept a challenge.
-- Challenging guild selects a kill target (examples: 100, 250, 500, 1,000) and AURA stake.
-- Both guilds must commit an identical stake. Once accepted, both stakes are locked in their guild banks.
-- Winner is the first guild to reach the agreed kill target; it receives the entire pooled stake.
-- Count kills made by guild members against players on the opposing TDM team, not only against members of the rival guild.
-- Friendly-fire kills do not count.
-- War has no time limit and persists across map changes, map restarts, server restarts and plugin reloads.
-- Persist state and results in the database.
-- Target and stake cannot be changed after start.
-- Anti-farming protection for repeatedly killing the same players.
-- Keep war history, stakes, results and wins.
-- Pay out automatically when resolved.
-- Show war status and progress in HUD and guild menus.
+## 10. Narzędzia właściciela
+- Komenda /owner, dostępna wyłącznie dla właściciela.
+- Zarządzanie graczami: lista online, kick/ban/unban, zmiana poziomu, EXP i AURY, nadawanie perków, zmiana klasy, podgląd statystyk i historii.
+- Administracja: rangi i flagi, dodawanie administratorów, uprawnienia i logi.
+- Ekonomia: AURA i waluta premium, rynek, prowizje, ceny i transakcje.
+- Klasy i perki: tworzenie, edycja, włączanie, wyłączanie, parametry, szanse i klasy premium.
+- Wydarzenia: uruchamianie i kończenie bossów, nagrody, misje i wydarzenia.
+- Gildie: podgląd, banki, GP, wojny i spory.
+- Serwer: zmiana mapy, restart mapy i serwera, konfiguracja oraz przełączniki systemów.
+- Statystyki i logi: liczba graczy, rankingi, ekonomia, zakupy i działania administracyjne.
+- Ustawienia główne: limity poziomów i statystyk, EXP, nagrody, VIP i sklep.
+- Awaryjna blokada handlu, zakupów i wymian podczas exploita.
+- Narzędzia testowe: GOD MODE, niewidzialność, własne HP, obrażenia i szybkość, noclip, test szans natychmiastowego zabicia oraz zamrożenie wszystkich graczy.
+- GOD MODE i niewidzialność można włączać niezależnie. Oba tryby wyłączają się automatycznie po wyjściu właściciela.
+- Zabójstwa w trybie testowym nie przyznają nagród.
+- Akcje właściciela są sprawdzane po stronie serwera, ważne operacje wymagają potwierdzenia, a zmiany są zapisywane w logach.
+- Administrator nie może sam nadać sobie statusu właściciela.
 
-## 7. Player Boss event
+## 11. Wygląd
+- Kolorowy, memiczny interfejs, HUD, efekty, animacje i easter eggi.
+- Przykładowe komunikaty: [67] BRO IS COOKED, [GOAT] +1 AURA, [SIX SEVEN] 67 MOMENT, ALE GO UGOTOWAŁ.
 
-- Admin with a special flag starts the event using `/boss`.
-- Command opens a player selection menu; admin may select any player, including themself.
-- Short intro: screen darkening, sound effects and announcement.
-- Boss has a separate large HP pool; damage is tracked independently of normal player HP.
-- During the event, damage between ordinary players is disabled; everyone attacks the boss.
-- Track actual damage per participant.
-- Award EXP and AURA proportionally to actual damage; final hit and boss defeat grant extra rewards.
-- Prevent self-farming, duplicate rewards and repeat claims after disconnect/rejoin.
-- Show boss health to all players.
-- Return to normal TDM after the event.
-- Boss has special abilities: randomly select 3 of these 6 per event:
-  1. RAGE MODE: increased damage.
-  2. REGENERATION: restores some HP.
-  3. GROUND SLAM: knocks back nearby players.
-  4. DARKNESS: limits enemy visibility temporarily.
-  5. SHIELD: temporarily reduces incoming damage.
-  6. FINAL FORM: becomes stronger below a health threshold.
-- Exact HP, duration, cooldowns and rewards remain undecided.
-
-## 8. Missions and daily rewards
-
-Missions:
-- Daily, weekly and event missions.
-- Rewards may include AURA, EXP, perks, crates and special items.
-- Command: `/misje`.
-- Show progress; automatically grant rewards on completion.
-
-Daily rewards:
-- Command: `/daily`.
-- Consecutive-day reward progression with a special seventh-day reward.
-- Rewards may include AURA, EXP, perks and crates.
-- Persist streak and claim state; prevent duplicate claims.
-
-## 9. Kill messages
-
-- Special messages for normal kills, headshots and boss kills.
-- Rare random messages and sounds.
-- Players can enable or disable these messages.
-- Owner can add and manage custom messages.
-- Example tone: "BRO IS COOKED", "ALE GO UGOTOWAŁ", "SIX SEVEN MOMENT", "SKILL ISSUE".
-
-## 10. Owner tools
-
-- Command: `/owner`, owner-only.
-- Player management: online list, kick/ban/unban, adjust level/EXP/AURA, grant perks, change class, inspect stats and history.
-- Admin management: ranks/flags, add admins, permissions and logs.
-- Economy: AURA and premium currency, market, fees, prices and transactions.
-- Classes/perks: create/edit, enable/disable, tune parameters and odds, premium classes.
-- Events: start/end bosses, configure rewards, missions and events.
-- Guilds: inspect guilds, banks/GP, wars and disputes.
-- Server: map changes, map/server restart, configuration and subsystem toggles.
-- Statistics/logs: player counts, rankings, economy, purchases and admin actions.
-- Global settings: level/stat caps, EXP, rewards, VIP and shop.
-- Emergency lock to disable trading, purchases and exchanges during exploits.
-- Test tools approved: GOD MODE, invisibility, custom HP, damage and speed, noclip, instant-kill odds testing and freeze all.
-- GOD MODE and invisibility can be toggled independently and automatically turn off when owner leaves.
-- Test-mode kills grant no rewards.
-- Owner actions must be server-authorized, important actions confirmed and all changes logged. Admins cannot grant themselves owner status.
-
-## 11. Map and server presentation
-
-- Colorful, meme-oriented UI, HUD, effects, animations and easter eggs.
-- Example messages: `[67] BRO IS COOKED 💀`, `[GOAT] +1 AURA 🐐`, `[SIX SEVEN] 67 MOMENT 🗿`, `ALE GO UGOTOWAŁ`.
-
-## 12. Implementation constraints
-
-- All economy, inventory, combat reward and admin decisions are validated server-side.
-- Persistent features must survive map change and server restart.
-- Critical transactions (market, guild stakes, purchases and reward claims) must be atomic and idempotent.
-- Never trust client-provided reward amounts, damage totals, currency balances or ownership.
-- Log privileged changes and important economy transactions.
-- Keep undecided numeric values in configuration or block implementation until approved.
+## 12. Wymagania bezpieczeństwa i trwałości
+- Ekonomia, ekwipunek, nagrody za walkę i uprawnienia są weryfikowane po stronie serwera.
+- Dane trwałe muszą przetrwać zmianę mapy i restart serwera.
+- Rynek, blokowanie stawek gildii, zakupy i odbiór nagród muszą być atomowe i odporne na powtórzenie.
+- Nie ufamy wartościom przesyłanym przez klienta: kwotom nagród, obrażeniom, saldom ani własności przedmiotów.
+- Zapisujemy uprzywilejowane zmiany i ważne operacje ekonomiczne.
+- Nierozstrzygnięte wartości liczbowe pozostają nieustalone do czasu decyzji właściciela.
