@@ -39,8 +39,8 @@ jobs:
           ls -la "${COMPILER_DIR}"
           test -x "${COMPILER_DIR}/amxxpc"
           test -f "${COMPILER_DIR}/amxxpc32.so"
-          test -f "${COMPILER_DIR}/amxxpc64.so"
-          echo "Kompilator i biblioteki znalezione w: ${COMPILER_DIR}"
+          file "${COMPILER_DIR}/amxxpc" "${COMPILER_DIR}/amxxpc32.so"
+          echo "Kompilator 32-bit i biblioteka znalezione w: ${COMPILER_DIR}"
 
       - name: Compile plugins
         shell: bash
