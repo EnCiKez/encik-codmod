@@ -28,7 +28,9 @@ Ten dokument jest źródłem zatwierdzonych decyzji dotyczących rozgrywki. Wart
 | Asysta | 40 EXP | 60 EXP |
 
 - VIP otrzymuje o 50% więcej EXP za wymienione akcje.
-- Krzywa wymaganego EXP, limity statystyk i zasady łączenia dodatkowych bonusów pozostają do ustalenia.
+- Model przechowywania i naliczania EXP oraz krzywa wymaganego EXP pozostają nierozstrzygnięte. Nie wdrażać wybranego modelu bez osobnej decyzji właściciela.
+- Każdy awans nadal daje 5 punktów statystyk.
+- Limity i przeliczniki statystyk nie są zatwierdzone. Obowiązuje osobny dokument `docs/statistics-proposal.md`, który zawiera propozycję do przeglądu, a nie gotową specyfikację.
 - Profil pokazuje nick, avatar Steam jeśli dostępny, poziom, EXP, klasę, gildię i rangę, zabójstwa, zgony, headshoty, K/D, najlepszą serię, AURĘ, pokonanych bossów, odznaki i tytuły po wdrożeniu, datę pierwszego wejścia i czas gry.
 - Komendy: /profil, /profil <nick>, /toplvl, /topkill, /topkd.
 - Rankingi są trwałe, nie resetują się przy zmianie mapy ani restarcie i pokazują pozycję gracza.
@@ -59,7 +61,8 @@ Ten dokument jest źródłem zatwierdzonych decyzji dotyczących rozgrywki. Wart
 - Handel perkami między graczami jest dozwolony po potwierdzeniu obu stron i z zabezpieczeniami antyfraudowymi.
 - Duplikaty przepadają. Nie ma zatwierdzonej wymiany duplikatów na walutę ani ulepszania duplikatów.
 - Możliwa jest zmiana lub ponowne losowanie perku.
-- W ogólnym projekcie zatwierdzono 3 aktywne perki. VIP również opisano jako mającego 3 aktywne perki. Liczba miejsc dla zwykłego gracza i VIP-a wymaga doprecyzowania. Nie zakładać, że zwykły gracz ma 2 miejsca.
+- Zwykły gracz może mieć jednocześnie 2 aktywne perki.
+- VIP może mieć jednocześnie 3 aktywne perki.
 - Początkowa liczba perków i poziomy rzadkości pozostają do ustalenia.
 
 ### Rynek perków
