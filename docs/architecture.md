@@ -50,7 +50,7 @@ To planowany podział, a nie informacja, że wszystkie pluginy już istnieją. P
 ## Liczby i zakresy
 - Pawn w AMX Mod X używa 32-bitowej komórki ze znakiem. Maksymalna dodatnia wartość pojedynczej komórki to 2 147 483 647.
 - Nie wolno bez analizy przechowywać całkowitego EXP jako zwykłej 32-bitowej sumy. Przy 67 000 poziomach średnio około 32 000 EXP na poziom niemal wyczerpuje cały dodatni zakres komórki. Rzeczywista krzywa może łatwo go przekroczyć.
-- Przed implementacją rozwoju postaci trzeba wybrać bezpieczny model: np. EXP bieżącego poziomu plus osobny poziom, reprezentację wieloczęściową albo przechowywanie dużych sum w SQL BIGINT z bezpieczną konwersją. Не zakładać, że typ BIGINT w bazie automatycznie rozwiązuje ograniczenia Pawn.
+- Przed implementacją rozwoju postaci trzeba wybrać bezpieczny model: np. EXP bieżącego poziomu plus osobny poziom, reprezentację wieloczęściową albo przechowywanie dużych sum w SQL BIGINT z bezpieczną konwersją. Nie zakładać, że typ BIGINT w bazie automatycznie rozwiązuje ograniczenia Pawn.
 - Każde mnożenie, dodawanie nagród i obliczanie progów musi być sprawdzone pod kątem przepełnienia.
 - Standardowy wskaźnik zdrowia CS 1.6 nie jest wystarczającym interfejsem dla wartości HP powyżej 255. Dla dużych pul HP projekt musi mieć własny licznik HUD, a logika HP musi być testowana niezależnie od prezentacji.
 
