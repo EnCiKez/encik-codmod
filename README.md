@@ -9,7 +9,7 @@ Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 - Główny tryb: Team Deathmatch (CT kontra TT)
 - Maksymalny poziom: 67 000
 - Główna waluta: AURA
-- Baza danych: MySQL
+- Baza danych: MariaDB 10.11 LTS+ (zalecana) / MySQL 8 po teście uwierzytelniania
 - Aktywne perki: 2 zwykły gracz / 3 VIP
 - Model EXP: do decyzji
 
@@ -46,4 +46,4 @@ Repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacj
 Docelowo używamy AMX Mod X i języka Pawn. Wymagany jest moduł SQLx. Dokładne wersje AMX Mod X, kompilatora, ReHLDS i ReGameDLL ustalimy przed pierwszą kompilacją produkcyjną.
 
 ## Aktualny stan
-W repozytorium znajduje się cod_core.sma oraz pierwszy cod_storage.sma. Moduł storage wykonuje asynchroniczny test połączenia MySQL przez SQLx; nie zapisuje jeszcze profili ani ekonomii. Pierwsza migracja tworzy tabele graczy, portfeli i podstawowych statystyk. Kod nie został jeszcze skompilowany ani uruchomiony na serwerze gry. Serwer gry nie został zainstalowany.
+W repozytorium znajduje się cod_core.sma oraz pierwszy cod_storage.sma. Moduł storage wykonuje asynchroniczny test połączenia z bazą przez SQLx; nie zapisuje jeszcze profili ani ekonomii. Pierwsza migracja tworzy tabele graczy, portfeli i podstawowych statystyk. Kod nie został jeszcze skompilowany ani uruchomiony na serwerze gry. Serwer gry nie został zainstalowany.
