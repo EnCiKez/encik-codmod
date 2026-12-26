@@ -5,7 +5,12 @@ Każdy podsystem musi przejść powtarzalne testy, zanim zostanie włączony na 
 ## Początkowe obszary testów
 - Ładowanie i wyłączanie pluginu oraz bezpieczna obsługa rozłączenia.
 - Identyfikacja gracza i ponowne łączenie.
-- EXP, limit poziomu i jednorazowe użycie /freelvl.
+- Połączenie MySQL przez SQLx: poprawne dane, błędne hasło, niedostępny host i brak bazy.
+- Weryfikacja migracji 001: tabele, klucze obce, indeks SteamID i ponowne uruchomienie migracji.
+- Utworzenie profilu tylko raz dla danego SteamID.
+- EXP, limit poziomu i jednorazowe użycie /freelvl po zatwierdzeniu modelu EXP.
+- Limity statystyk dopiero po akceptacji propozycji.
+- Aktywne miejsca na perki: 2 zwykły gracz, 3 VIP.
 - Atomowość zakupów za AURĘ i obsługa braku środków.
 - Własność perków, blokada wielokrotnego wystawienia i transfer na rynku.
 - Blokowanie stawek gildii, trwałość postępu AURA WAR i pojedyncza wypłata.
