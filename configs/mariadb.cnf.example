@@ -1,0 +1,9 @@
+# Przykladowa konfiguracja serwera MariaDB.
+# Skopiuj do /etc/mysql/mariadb.conf.d/60-codmod.cnf
+# Po zmianie zrestartuj usluge MariaDB.
+#
+# Weryfikacja:
+# SELECT @@global.time_zone, @@session.time_zone, NOW(), UTC_TIMESTAMP();
+
+[mysqld]
+default-time-zone = '+00:00'
