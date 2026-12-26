@@ -18,32 +18,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install download tools
-        run: sudo apt-get update && sudo apt-get install -y curl python3
+      - name: Install compiler runtime
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y curl libc6:i386 libstdc++6:i386
 
       - name: Download AMX Mod X 1.10 compiler and includes
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import re
-          import urllib.request
-
-          page = urllib.request.urlopen("https://www.amxmodx.org/amxxdrop/1.10/", timeout=30).read().decode()
-          matches = re.findall(r'href=["\']([^"\']*amxmodx-1\.10\.0-git[^"\']*-base-linux\.tar\.gz)["\']', page)
-          if not matches:
-              raise SystemExit("Nie znaleziono paczki AMX Mod X 1.10 base-linux na oficjalnym serwerze.")
-          url = matches[-1]
-          if url.startswith("/"):
-              url = "https://www.amxmodx.org" + url
-          elif not url.startswith("http"):
-              url = "https://www.amxmodx.org/amxxdrop/1.10/" + url
-          print("Pobieram:", url)
-          urllib.request.urlretrieve(url, "/tmp/amxx-base.tar.gz")
-          PY
+          AMXX_BUILD="5491"
+          AMXX_URL="https://github.com/alliedmodders/amxmodx/releases/download/1.10.0.${AMXX_BUILD}/amxmodx-1.10.0-git${AMXX_BUILD}-base-linux.tar.gz"
+          echo "Pobieram oficjalną paczkę AMX Mod X: ${AMXX_URL}"
+          curl --fail --location --retry 3 --retry-delay 2 "${AMXX_URL}" --output /tmp/amxx-base.tar.gz
           mkdir -p /tmp/amxx
           tar -xzf /tmp/amxx-base.tar.gz -C /tmp/amxx
           test -x /tmp/amxx/addons/amxmodx/scripting/amxxpc
+          /tmp/amxx/addons/amxmodx/scripting/amxxpc 2>&1 | head -n 5 || true
 
       - name: Compile plugins
         shell: bash
