@@ -34,22 +34,29 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "${AMXX_URL}" --output /tmp/amxx-base.tar.gz
           mkdir -p /tmp/amxx
           tar -xzf /tmp/amxx-base.tar.gz -C /tmp/amxx
-          test -x /tmp/amxx/addons/amxmodx/scripting/amxxpc
-          /tmp/amxx/addons/amxmodx/scripting/amxxpc 2>&1 | head -n 5 || true
+          COMPILER_DIR="/tmp/amxx/addons/amxmodx/scripting"
+          test -x "${COMPILER_DIR}/amxxpc"
+          test -f "${COMPILER_DIR}/amxxpc32.so"
+          test -f "${COMPILER_DIR}/amxxpc64.so"
+          echo "Kompilator i biblioteki znalezione w: ${COMPILER_DIR}"
+          find "${COMPILER_DIR}" -maxdepth 1 -name 'amxxpc*.so' -printf '%f\n' | sort
 
       - name: Compile plugins
         shell: bash
         run: |
           set -euo pipefail
-          COMPILER="/tmp/amxx/addons/amxmodx/scripting/amxxpc"
-          INCLUDE="/tmp/amxx/addons/amxmodx/scripting/include"
+          COMPILER_DIR="/tmp/amxx/addons/amxmodx/scripting"
+          INCLUDE="${COMPILER_DIR}/include"
           mkdir -p build
           for source in scripting/*.sma; do
-            [ -f "$source" ] || continue
-            name="$(basename "$source" .sma)"
-            echo "::group::Kompilacja $source"
-            "$COMPILER" "$source" -i"$INCLUDE" -obuild/"$name".amxx
-            test -s "build/$name.amxx"
+            [ -f "${source}" ] || continue
+            name="$(basename "${source}" .sma)"
+            echo "::group::Kompilacja ${source}"
+            (
+              cd "${COMPILER_DIR}"
+              ./amxxpc "${GITHUB_WORKSPACE}/${source}" -i"${INCLUDE}" -o"${GITHUB_WORKSPACE}/build/${name}.amxx"
+            )
+            test -s "build/${name}.amxx"
             echo "::endgroup::"
           done
           test -n "$(find build -maxdepth 1 -name '*.amxx' -print -quit)"
