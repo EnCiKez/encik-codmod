@@ -1,5 +1,5 @@
-# Runtime data
+# Dane uruchomieniowe
 
-The live database and generated player data belong on the game server, not in Git.
+Działająca baza danych i wygenerowane dane graczy należą do serwera gry, a nie do repozytorium Git.
 
-This directory contains documentation and, later, versioned schema migrations or sanitized fixtures only. Do not commit live player databases, personal data, credentials or production backups.
+Ten katalog może zawierać dokumentację, wersjonowane migracje schematu oraz oczyszczone dane testowe. Nie dodajemy tutaj działających baz graczy, danych osobowych, sekretów ani kopii zapasowych środowiska produkcyjnego.
