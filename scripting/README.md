@@ -1,18 +1,20 @@
-# Pawn / AMX Mod X source
+# Kod źródłowy Pawn / AMX Mod X
 
-Place Pawn source files (`.sma`) here.
+W tym katalogu przechowujemy pliki źródłowe Pawn (.sma).
 
-Planned entry points:
-- `cod_core.sma`
-- `cod_storage.sma`
-- `cod_player.sma`
-- `cod_classes.sma`
-- `cod_economy.sma`
-- `cod_perks.sma`
-- `cod_guilds.sma`
-- `cod_events.sma`
-- `cod_vip.sma`
-- `cod_admin.sma`
-- `cod_ui.sma`
+## Planowane moduły
+- cod_core.sma - podstawowa obsługa pluginu i cyklu życia graczy.
+- cod_storage.sma - zapis danych i baza.
+- cod_player.sma - profile, EXP, poziomy i statystyki.
+- cod_classes.sma - klasy i zdolności.
+- cod_economy.sma - AURA, sklep i transakcje.
+- cod_perks.sma - perki i aktywne zestawy.
+- cod_guilds.sma - gildie, bank i AURA WAR.
+- cod_events.sma - boss, misje, nagrody dzienne i Lucky Wheel.
+- cod_vip.sma - uprawnienia VIP.
+- cod_admin.sma - właściciel, administratorzy i logi.
+- cod_ui.sma - menu, HUD i komunikaty.
 
-These are planned modules, not implemented plugins. Keep shared include files in a dedicated subfolder once the first API is designed. Compiled `.amxx` files are build artifacts and must not be committed.
+Lista opisuje plan. Nie oznacza, że wszystkie wymienione pluginy zostały już napisane. Wspólne pliki include dodamy po zaprojektowaniu pierwszego interfejsu modułów.
+
+Skompilowane pliki .amxx są artefaktami budowania i nie powinny trafiać do repozytorium.
