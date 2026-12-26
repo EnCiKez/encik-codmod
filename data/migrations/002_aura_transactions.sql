@@ -23,7 +23,7 @@ DROP PROCEDURE IF EXISTS cod_apply_aura_transaction;
 
 DELIMITER //
 CREATE PROCEDURE cod_apply_aura_transaction(
-    IN p_operation_id VARCHAR(64),
+    IN p_operation_id VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
     IN p_player_id BIGINT UNSIGNED,
     IN p_delta BIGINT,
     IN p_reason VARCHAR(64)
