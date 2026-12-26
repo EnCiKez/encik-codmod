@@ -70,7 +70,7 @@ public HandleClassMenu(id, menu, item)
     if (classId >= 0 && classId < sizeof g_szClassNames)
     {
         g_iSelectedClass[id] = classId;
-        client_print_color(id, print_team_default,
+        client_print(id, print_chat,
             "^4[COD MOD]^1 Wybrano klase ^3%s^1. Zmiana zadziala po nastepnym respawnie.",
             g_szClassNames[classId]);
     }
