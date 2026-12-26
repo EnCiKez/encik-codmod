@@ -47,7 +47,7 @@ Katalog zawiera 60 unikalnych perków w sześciu kategoriach:
 - **Mobilność:** Quick Feet, Bunny Hop, Lightweight, Fast Hands, Quick Scope, Side Step, Extra Bounce, Silent Steps, Runner's High, Escape Plan.
 - **Ekonomia:** Aura Hunter, Headshot Bonus, Assist Share, Lucky Drop, Mission Minded, Aura Magnet, Thrifty, Streak Bonus, Daily Grind, Scavenger.
 - **Użytkowe:** Steady Aim, Ammo Saver, Tracker, Medic, Grenadier, Utility Belt, Spotter, Boss Slayer, Boss Proof, Combo Master.
-- **Specjalne:** Crit Chance, Crit Power, Lucky Seven, Near Death, Overclock, Life Siphon, Unstoppable, Jackpot Six Seven, One More Try, Brainrot Mode, Plot Armor.
+- **Specjalne:** Crit Chance, Crit Power, Lucky Seven, Near Death, Overclock, Life Siphon, Unstoppable, Jackpot Six Seven, One More Try, Brainrot Mode.
 
 Pełne identyfikatory, opisy, kategorie, rzadkości i wartości efektów znajdują się w `configs/perks.json`.
 
@@ -81,7 +81,7 @@ Nie należy wrzucać samego JSON do katalogu AMXX plugins i oczekiwać, że mech
 
 - Klient nie może przesyłać własnych wartości obrażeń, nagród, salda AURA ani zawartości ekwipunku.
 - Wszystkie losowania odbywają się po stronie serwera.
-- Efekty krytyczne, lifesteal, Plot Armor i Lucky Seven muszą mieć limity częstotliwości.
+- Efekty krytyczne, lifesteal i Lucky Seven muszą mieć limity częstotliwości.
 - Efekty ekonomiczne muszą mieć limity i nie mogą tworzyć nieskończonego źródła AURY.
 - Efekty zależne od misji, bossów, skrzynek lub HUD wymagają obecności odpowiedniego modułu.
 - Bonusy klas, perków, VIP i gildii muszą być sumowane według jednego, centralnego algorytmu limitów.
