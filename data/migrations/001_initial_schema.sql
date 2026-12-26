@@ -1,6 +1,8 @@
 -- COD MOD by EnCiK
 -- Migracja 001: trwałe dane profilu, portfela i statystyk.
--- Wymaga MySQL 8.0+ lub MariaDB 10.5+ oraz InnoDB.
+-- Zalecany silnik: MariaDB 10.11 LTS lub nowsza, InnoDB.
+-- MySQL 8 wymaga osobnego testu zgodnosci sterownika SQLx i pluginu uwierzytelniania konta.
+-- Znaczniki czasu zakladaja strefe serwera bazy ustawiona na UTC (+00:00).
 -- Model EXP i przydział statystyk celowo nie są tu definiowane.
 
 CREATE TABLE IF NOT EXISTS cod_schema_migrations (
@@ -45,5 +47,10 @@ CREATE TABLE IF NOT EXISTS cod_player_stats (
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ujednolicenie identyfikatora, gdy wczesna wersja migracji byla juz testowo zastosowana.
+UPDATE cod_schema_migrations
+SET migration_id = '001_initial_schema'
+WHERE migration_id = '001_initial_player_data';
+
 INSERT IGNORE INTO cod_schema_migrations (migration_id)
-VALUES ('001_initial_player_data');
+VALUES ('001_initial_schema');
