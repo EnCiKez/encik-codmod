@@ -27,8 +27,10 @@ Przed implementacją progresji nadal wymagają decyzji lub akceptacji:
 Nie traktować propozycji statystyk jako zatwierdzonej konfiguracji, dopóki właściciel jej nie zaakceptuje.
 
 ## Etap 2: Dane graczy
-- Konfiguracja połączenia AMX Mod X SQLx z MySQL.
-- Schemat danych i wersjonowane migracje w katalogu data/migrations/.
+- Plugin cod_storage z asynchronicznym testem połączenia MySQL przez SQLx.
+- Konfiguracja połączenia przez lokalne cvars, bez sekretów w repozytorium.
+- Pierwsza migracja profili, portfeli AURA/waluty premium i statystyk podstawowych.
+- Schemat danych i kolejne wersjonowane migracje w katalogu data/migrations/.
 - Stabilna identyfikacja SteamID.
 - Profil, zapis i odczyt danych oraz obsługa ponownego połączenia.
 - Testy trwałości i odzyskiwania po restarcie.
