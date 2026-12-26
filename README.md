@@ -1,50 +1,44 @@
 # COD MOD by EnCiK
 
-Custom Counter-Strike 1.6 modification built with AMX Mod X and Pawn.
+Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 
-## Project status
+## Stan projektu
+- Etap: przygotowanie fundamentów i specyfikacji
+- Gra: Counter-Strike 1.6
+- Główny tryb: Team Deathmatch (CT kontra TT)
+- Maksymalny poziom: 67 000
+- Główna waluta: AURA
 
-**Phase:** specification and foundation  
-**Game:** Counter-Strike 1.6  
-**Core mode:** Team Deathmatch (CT vs TT)  
-**Maximum level:** 67,000  
-**Primary currency:** AURA
+To repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacji. Mechaniki oznaczone jako nierozstrzygnięte nie mogą być wdrażane na podstawie wymyślonych wartości.
 
-This repository is the source of truth for the mod's code, configuration, tests and technical documentation. Features marked as undecided must not be implemented with invented values.
+## Planowane systemy
+- Team Deathmatch, automatyczne odradzanie i głosowanie na mapę
+- 16 klas startowych, rozwój postaci, EXP i statystyki
+- Ekonomia AURA, sklep, perki i Lucky Wheel
+- VIP oraz klasy premium
+- Gildie, ulepszenia gildii i trwałe wojny AURA WAR
+- Bossy, misje i nagrody dzienne
+- Profile, rankingi, komunikaty za zabójstwa i narzędzia właściciela
+- Trwały zapis danych, dziennik działań i zabezpieczenia przed exploitami
 
-## Planned systems
+## Struktura repozytorium
+- docs/ - specyfikacja i decyzje techniczne
+- scripting/ - kod źródłowy Pawn dla AMX Mod X
+- configs/ - przykładowe konfiguracje
+- data/ - dokumentacja danych i migracje bazy
+- tests/ - plan testów i kontrole automatyczne
 
-- Team Deathmatch, automatic respawn and map voting
-- 16 starting classes, progression, EXP and player statistics
-- AURA economy, shop, perk inventory, crates and Lucky Wheel
-- VIP and premium classes
-- Guilds, guild upgrades and persistent AURA WAR
-- Player Boss events, missions and daily rewards
-- Profiles, leaderboards, kill messages and owner tools
-- Persistent storage, audit logs and anti-exploit protections
+## Zasady pracy
+1. Wdrażamy jeden podsystem na raz.
+2. Decyzje dotyczące rozgrywki zapisujemy w dokumentacji.
+3. Nie zmieniamy po cichu zatwierdzonych mechanik.
+4. Postępy graczy i gildii muszą przetrwać zmianę mapy oraz restart.
+5. Nagrody, zakupy, wymiany i działania administracyjne są weryfikowane po stronie serwera.
+6. Nie zapisujemy w repozytorium haseł, danych RCON, sekretów Steam ani działających baz danych.
+7. Każdy plugin testujemy przed uruchomieniem na serwerze produkcyjnym.
 
-## Repository layout
+## Środowisko
+Docelowo używamy AMX Mod X i języka Pawn. Dokładne wersje AMX Mod X, kompilatora, ReHLDS i ReGameDLL ustalimy przed pierwszą kompilacją produkcyjną.
 
-- `docs/` - approved gameplay specification and technical decisions
-- `scripting/` - AMX Mod X Pawn source code
-- `configs/` - server and plugin configuration templates
-- `data/` - documentation for persistent data; live databases are not committed
-- `tests/` - test plans and automated checks
-
-## Development rules
-
-1. Implement one subsystem at a time.
-2. Keep gameplay decisions in `docs/specification.md`.
-3. Do not silently change approved mechanics.
-4. Persist player and guild progress across map changes and server restarts.
-5. Validate all rewards, purchases, trades and admin actions server-side.
-6. Never commit passwords, RCON credentials, Steam account secrets or live database files.
-7. Test each plugin before enabling it on a live server.
-
-## Build environment
-
-The target is AMX Mod X with Pawn for Counter-Strike 1.6. Exact AMX Mod X, ReHLDS/ReGameDLL and compiler versions will be pinned in the implementation setup before the first production build.
-
-## Status
-
-No game server installation or gameplay plugin has been deployed by this initial scaffold.
+## Aktualny stan
+Repozytorium zawiera dokumentację oraz początkowy plugin bazowy. Serwer gry nie został zainstalowany. Kod wymaga kompilacji i testów na docelowym środowisku.
