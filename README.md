@@ -17,7 +17,10 @@ Repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacj
 
 ## Planowane systemy
 - Team Deathmatch, automatyczne odradzanie i głosowanie na mapę
-- 16 klas startowych, rozwój postaci, EXP i statystyki
+- 16 klas startowych i klasa premium GOAT (katalog: `configs/classes.json`)
+- 60 perków, ekwipunek, sloty 2/3 i planowany rynek (katalog: `configs/perks.json`)
+- Dokumentacja: `docs/classes-and-perks.md` oraz `docs/DEPLOY-CLASSES-PERKS.md`
+- Rozwój postaci, EXP i statystyki
 - Ekonomia AURA, sklep, perki i Lucky Wheel
 - VIP oraz klasy premium
 - Gildie, ulepszenia gildii i trwałe wojny AURA WAR
