@@ -1,17 +1,17 @@
-# Test plan
+# Plan testów
 
-Every subsystem must have repeatable tests before it is enabled on a live server.
+Każdy podsystem musi przejść powtarzalne testy, zanim zostanie włączony na serwerze produkcyjnym.
 
-Initial test categories:
-- Plugin load/unload and clean disconnect handling
-- Player identity and reconnect behavior
-- EXP/level cap and one-time `/freelvl`
-- AURA purchase atomicity and insufficient-balance handling
-- Perk ownership, duplicate listing prevention and market transfer
-- Guild bank stake locking, persistent AURA WAR progress and single payout
-- Boss damage attribution and duplicate reward prevention
-- Lucky Wheel result persistence and one-token-per-spin behavior
-- VIP entitlement and respawn equipment
-- Owner permission checks and audit logging
+## Początkowe obszary testów
+- Ładowanie i wyłączanie pluginu oraz bezpieczna obsługa rozłączenia.
+- Identyfikacja gracza i ponowne łączenie.
+- EXP, limit poziomu i jednorazowe użycie /freelvl.
+- Atomowość zakupów za AURĘ i obsługa braku środków.
+- Własność perków, blokada wielokrotnego wystawienia i transfer na rynku.
+- Blokowanie stawek gildii, trwałość postępu AURA WAR i pojedyncza wypłata.
+- Przypisywanie obrażeń bossowi i ochrona przed podwójną nagrodą.
+- Zapis wyniku Lucky Wheel i zużycie dokładnie jednego żetonu na losowanie.
+- Uprawnienia VIP i wyposażenie po odrodzeniu.
+- Kontrola uprawnień właściciela i zapis działań w dzienniku.
 
-Record test environment and exact dependency versions when implementation begins. No tests are claimed as passing until they have actually been run.
+Przy każdym teście zapisujemy środowisko oraz dokładne wersje zależności. Nie oznaczamy testu jako zaliczonego, dopóki faktycznie nie zostanie uruchomiony.
