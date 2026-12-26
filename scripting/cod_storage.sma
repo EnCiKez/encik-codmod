@@ -48,7 +48,16 @@ public plugin_cfg()
         return;
     }
 
-    g_hSqlTuple = SQL_MakeDbTuple(host, user, password, database, 0, port);
+    portNumber = str_to_num(port);
+    if (portNumber < 1 || portNumber > 65535)
+    {
+        log_amx("[COD MOD][SQL] Nieprawidlowy port MySQL: %s.", port);
+        return;
+    }
+
+    // SQLx odczytuje port z pierwszego argumentu w formacie host:port.
+    formatex(hostWithPort, charsmax(hostWithPort), "%s:%d", host, portNumber);
+    g_hSqlTuple = SQL_MakeDbTuple(hostWithPort, user, password, database, 0);
 
     if (g_hSqlTuple == Empty_Handle)
     {
