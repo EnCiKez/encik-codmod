@@ -16,14 +16,18 @@ Plan określa kolejność prac. Każdy etap kończy się przeglądem kodu i test
 - Test ładowania i wyłączania pluginu na docelowej wersji AMXX.
 
 ## Decyzje wymagane przed etapami 2–3
-Nie rozpoczynamy implementacji trwałych danych i progresji, dopóki właściciel nie zatwierdzi:
-1. Silnika bazy danych i sposobu połączenia z AMX Mod X.
-2. Modelu EXP, krzywej do poziomu 67 000 i bezpiecznego przechowywania wartości bez przepełnień 32-bitowego Pawn.
-3. Limitów statystyk oraz zasad ich naliczania.
-4. Liczby aktywnych miejsc na perki dla zwykłego gracza i VIP-a.
+Decyzje już zatwierdzone:
+- Baza danych: MySQL.
+- Aktywne perki: 2 miejsca dla zwykłego gracza i 3 miejsca dla VIP-a.
+
+Przed implementacją progresji nadal wymagają decyzji lub akceptacji:
+1. Model EXP i krzywa do poziomu 67 000, wraz z bezpiecznym przechowywaniem wartości bez przepełnień 32-bitowego Pawn.
+2. Propozycja limitów i przeliczników statystyk z `docs/statistics-proposal.md`.
+
+Nie traktować propozycji statystyk jako zatwierdzonej konfiguracji, dopóki właściciel jej nie zaakceptuje.
 
 ## Etap 2: Dane graczy
-- Wybór silnika bazy danych.
+- Konfiguracja połączenia AMX Mod X SQLx z MySQL.
 - Schemat danych i wersjonowane migracje w katalogu data/migrations/.
 - Stabilna identyfikacja SteamID.
 - Profil, zapis i odczyt danych oraz obsługa ponownego połączenia.
@@ -40,7 +44,7 @@ Nie rozpoczynamy implementacji trwałych danych i progresji, dopóki właścicie
 - Double Jump i Triple Jump VIP.
 - Zdolności klas, HP i obrażenia po zatwierdzeniu wartości.
 - Własny licznik HUD dla dużych wartości HP, niezależny od standardowego wskaźnika zdrowia CS 1.6.
-- Perki i ich efekty po ustaleniu liczby aktywnych miejsc.
+- Perki i ich efekty z limitem 2 aktywnych miejsc dla zwykłego gracza oraz 3 dla VIP-a.
 
 ## Etap 5: Ekonomia
 - Księga AURY i historia transakcji.
