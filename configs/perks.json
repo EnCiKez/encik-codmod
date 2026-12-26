@@ -804,19 +804,6 @@
       "rarity": "legendary",
       "tradeable": true,
       "duplicate_policy": "discard"
-    },
-    {
-      "id": "plot_armor",
-      "name": "PLOT ARMOR",
-      "category": "special",
-      "effect": {
-        "type": "fatal_damage_save_chance_pct",
-        "value": 2
-      },
-      "description": "Bardzo mała szansa przeżycia śmiertelnego trafienia; globalny limit aktywacji.",
-      "rarity": "legendary",
-      "tradeable": true,
-      "duplicate_policy": "discard"
     }
   ]
 }
