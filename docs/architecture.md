@@ -4,6 +4,7 @@
 - Serwer dedykowany Counter-Strike 1.6.
 - AMX Mod X jako środowisko pluginów.
 - Pawn jako język źródłowy, kompilowany do plików AMXX.
+- Kod obecnego rdzenia korzysta z callbacku client_disconnected, dlatego wymagane środowisko to AMX Mod X 1.9 lub nowsze. Wersja 1.8.3-dev również udostępnia ten callback, ale nie jest stabilną wersją docelową. AMXX 1.8.2 nie obsługuje client_disconnected. Jeśli projekt ma wspierać 1.8.2, trzeba zastosować zgodny callback client_disconnect i sprawdzić zachowanie na tej wersji.
 - Zgodność z ReHLDS i ReGameDLL zostanie sprawdzona przed wdrożeniem.
 - Planowany jest trwały zapis SQL dla danych graczy, ekonomii, gildii i wydarzeń. Silnik bazy oraz sposób połączenia wymagają decyzji przed implementacją.
 
@@ -27,6 +28,7 @@ To planowany podział, a nie informacja, że wszystkie pluginy już istnieją. P
 - Przed wykonaniem opóźnionego zadania ponownie sprawdzamy połączenie i tożsamość sesji gracza.
 - Nie wykonujemy blokujących operacji bazodanowych w krytycznych zdarzeniach rozgrywki.
 - Stosujemy bezpieczne przekazywanie parametrów SQL i wersjonowanie schematu.
+- Pliki migracji SQL przechowujemy w katalogu data/migrations/. Nie umieszczamy migracji bezpośrednio w data/, ponieważ reguła ignorowania plików SQL w katalogu głównym data/ jest celowa dla lokalnych danych uruchomieniowych.
 - Zakupy, transfery perków, stawki gildii i odbiór nagród muszą korzystać z transakcji.
 - Obsługa nagród musi być odporna na wielokrotne wywołanie.
 - Znaczniki czasu zapisujemy w UTC.
@@ -34,6 +36,13 @@ To planowany podział, a nie informacja, że wszystkie pluginy już istnieją. P
 - Nie zapisujemy w repozytorium działających baz, haseł ani sekretów serwera.
 - Serwer jest źródłem prawdy dla obrażeń, zabójstw, sald i własności przedmiotów.
 - Każdy podsystem otrzymuje logowanie diagnostyczne i testy.
+
+## Liczby i zakresy
+- Pawn w AMX Mod X używa 32-bitowej komórki ze znakiem. Maksymalna dodatnia wartość pojedynczej komórki to 2 147 483 647.
+- Nie wolno bez analizy przechowywać całkowitego EXP jako zwykłej 32-bitowej sumy. Przy 67 000 poziomów średnio około 32 000 EXP na poziom niemal wyczerpuje cały dodatni zakres komórki. Rzeczywista krzywa może łatwo go przekroczyć.
+- Przed implementacją rozwoju postaci trzeba wybrać bezpieczny model: np. EXP bieżącego poziomu plus osobny poziom, reprezentację wieloczęściową albo przechowywanie dużych sum w SQL BIGINT z bezpieczną konwersją. Nie zakładać, że typ BIGINT w bazie automatycznie rozwiązuje ograniczenia Pawn.
+- Każde mnożenie, dodawanie nagród i obliczanie progów musi być sprawdzone pod kątem przepełnienia.
+- Standardowy wskaźnik zdrowia CS 1.6 nie jest wystarczającym interfejsem dla wartości HP powyżej 255. Dla dużych pul HP projekt musi mieć własny licznik HUD, a logika HP musi być testowana niezależnie od prezentacji.
 
 ## Pierwszy etap
 Minimalny rdzeń powinien ładować się na czystym serwerze testowym, zgłaszać nazwę i wersję, bezpiecznie obsługiwać wejście i wyjście gracza oraz zapisywać diagnostykę. Na tym etapie nie przyznaje nagród ani EXP. Dopiero po testach dodamy profile i mechanikę TDM.
