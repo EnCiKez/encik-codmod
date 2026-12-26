@@ -9,6 +9,9 @@ Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 - Główny tryb: Team Deathmatch (CT kontra TT)
 - Maksymalny poziom: 67 000
 - Główna waluta: AURA
+- Baza danych: MySQL
+- Aktywne perki: 2 zwykły gracz / 3 VIP
+- Model EXP: do decyzji
 
 To repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacji. Mechaniki oznaczone jako nierozstrzygnięte nie mogą być wdrażane na podstawie wymyślonych wartości.
 
@@ -23,7 +26,7 @@ To repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokument
 - Trwały zapis danych, dziennik działań i zabezpieczenia przed exploitami
 
 ## Struktura repozytorium
-- docs/ - specyfikacja, architektura, plan i decyzje do zatwierdzenia
+- docs/ - specyfikacja, architektura, plan, propozycja statystyk i decyzje do zatwierdzenia
 - data/migrations/ - wersjonowane migracje SQL
 - scripting/ - kod źródłowy Pawn dla AMX Mod X
 - configs/ - przykładowe konfiguracje
