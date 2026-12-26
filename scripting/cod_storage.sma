@@ -33,6 +33,8 @@ public plugin_cfg()
     new password[128];
     new database[64];
     new port[8];
+    new hostWithPort[96];
+    new portNumber;
 
     get_pcvar_string(g_pSqlHost, host, charsmax(host));
     get_pcvar_string(g_pSqlUser, user, charsmax(user));
@@ -54,6 +56,8 @@ public plugin_cfg()
         return;
     }
 
+    SQL_SetCharset(g_hSqlTuple, "utf8mb4");
+
     log_amx("[COD MOD][SQL] Sprawdzanie polaczenia z MySQL...");
     SQL_ThreadQuery(g_hSqlTuple, "OnDatabasePing", "SELECT 1");
 }
@@ -69,10 +73,7 @@ public OnDatabasePing(failState, Handle:query, error[], errorCode, data[], dataS
         log_amx("[COD MOD][SQL] Blad polaczenia/zapytania (kod %d): %s", errorCode, error);
     }
 
-    if (query != Empty_Handle)
-    {
-        SQL_FreeHandle(query);
-    }
+    // SQL_ThreadQuery zarzadza uchwytem zapytania. Nie zwalniamy go recznie.
 }
 
 public plugin_end()
