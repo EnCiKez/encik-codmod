@@ -1,18 +1,18 @@
-# Build output
+# Pliki wynikowe kompilacji
 *.amxx
 *.o
 *.obj
 *.map
 *.log
 
-# Local runtime data
+# Lokalne dane uruchomieniowe
 data/*.db
 data/*.sqlite
 data/*.sqlite3
 data/*.sql
 !data/README.md
 
-# Secrets and local configuration
+# Sekrety i lokalna konfiguracja
 .env
 .env.*
 *.key
@@ -20,7 +20,7 @@ data/*.sql
 rcon_password.cfg
 users.ini
 
-# Editor / OS
+# Edytory i system
 .vscode/
 .idea/
 .DS_Store
