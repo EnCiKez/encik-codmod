@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "title": "COD MOD by EnCiK - katalog klas",
+  "notes": [
+    "Wszystkie 16 klas startowych jest dostępnych od początku.",
+    "Każda klasa ma Double Jump jako cechę bazową.",
+    "Zmiana klasy jest zapisywana jako oczekująca i aktywuje się po odrodzeniu.",
+    "Wartości bonusów są bazowym profilem do testów i mogą być korygowane w balansie.",
+    "Klasa premium GOAT jest oddzielnym slotem premium i nie została dodana do 16 klas startowych."
+  ],
+  "classes": [
+    {
+      "id": "rizzler",
+      "name": "RIZZLER",
+      "role": "Wsparcie ofensywne",
+      "weapon": "weapon_deagle",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "damage_pct": 8,
+        "headshot_aura_pct": 5
+      }
+    },
+    {
+      "id": "skibidi",
+      "name": "SKIBIDI",
+      "role": "Mobilność i agresywne wejścia",
+      "weapon": "weapon_mp5navy",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "speed_pct": 7,
+        "reload_pct": 8
+      }
+    },
+    {
+      "id": "sigma",
+      "name": "SIGMA",
+      "role": "Stabilna klasa pojedynkowa",
+      "weapon": "weapon_ak47",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "damage_pct": 5,
+        "armor_pct": 8
+      }
+    },
+    {
+      "id": "npc",
+      "name": "NPC",
+      "role": "Wytrzymałość i prostota",
+      "weapon": "weapon_m4a1",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "health_pct": 12
+      }
+    },
+    {
+      "id": "gyatt",
+      "name": "GYATT",
+      "role": "Szybkie starcia na bliskim dystansie",
+      "weapon": "weapon_xm1014",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "damage_close_pct": 10,
+        "speed_pct": 3
+      }
+    },
+    {
+      "id": "goofy",
+      "name": "GOOFY",
+      "role": "Losowe małe premie bojowe",
+      "weapon": "weapon_aug",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "aura_kill_pct": 8,
+        "reload_pct": 5
+      }
+    },
+    {
+      "id": "fanum",
+      "name": "FANUM TAX",
+      "role": "Premia ekonomiczna",
+      "weapon": "weapon_famas",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "aura_kill_pct": 15
+      }
+    },
+    {
+      "id": "sigma_male",
+      "name": "SIGMA MALE",
+      "role": "Kontrola dystansu",
+      "weapon": "weapon_awp",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "weapon_damage_pct": 7,
+        "scope_speed_pct": 8
+      }
+    },
+    {
+      "id": "rizz_god",
+      "name": "RIZZ GOD",
+      "role": "Precyzja i headshoty",
+      "weapon": "weapon_scout",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "headshot_damage_pct": 10,
+        "recoil_pct": 8
+      }
+    },
+    {
+      "id": "ohio",
+      "name": "OHIO FINAL BOSS",
+      "role": "Duża wytrzymałość, wolniejszy ruch",
+      "weapon": "weapon_m249",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "health_pct": 20,
+        "speed_pct": -4
+      }
+    },
+    {
+      "id": "gigachad",
+      "name": "GIGACHAD",
+      "role": "Walka frontowa",
+      "weapon": "weapon_m3",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "health_pct": 10,
+        "damage_pct": 6
+      }
+    },
+    {
+      "id": "delulu",
+      "name": "DELULU",
+      "role": "Ryzyko i nagroda",
+      "weapon": "weapon_galil",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "critical_chance_pct": 4,
+        "critical_damage_pct": 35
+      }
+    },
+    {
+      "id": "mewing",
+      "name": "MEWING",
+      "role": "Premia za serię trafień",
+      "weapon": "weapon_fiveseven",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "damage_pct": 4,
+        "accuracy_pct": 10
+      }
+    },
+    {
+      "id": "yapper",
+      "name": "YAPPER",
+      "role": "Wsparcie drużynowe",
+      "weapon": "weapon_p90",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "assist_aura_pct": 20,
+        "reload_pct": 5
+      }
+    },
+    {
+      "id": "bro_cooked",
+      "name": "BRO IS COOKED",
+      "role": "Kontra na wytrzymałych przeciwników",
+      "weapon": "weapon_g3sg1",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "armor_penetration_pct": 10,
+        "damage_pct": 3
+      }
+    },
+    {
+      "id": "six_seven",
+      "name": "SIX SEVEN",
+      "role": "Wszechstronna klasa wydarzeniowa",
+      "weapon": "weapon_m4a1",
+      "availability": "starter",
+      "double_jump": true,
+      "bonuses": {
+        "health_pct": 7,
+        "damage_pct": 4,
+        "speed_pct": 3
+      }
+    }
+  ],
+  "premium_classes": [
+    {
+      "id": "goat",
+      "name": "GOAT",
+      "availability": "premium",
+      "role": "Premium powerhouse",
+      "double_jump": true,
+      "bonuses": {
+        "damage_pct": 12,
+        "health_pct": 12,
+        "headshot_damage_pct": 8
+      },
+      "balance_note": "Wymaga testów i osobnej kontry. Zakup nie daje uprawnień administracyjnych."
+    }
+  ]
+}
