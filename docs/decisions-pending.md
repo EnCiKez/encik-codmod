@@ -1,15 +1,18 @@
 # Decyzje techniczne i punkty wymagające zatwierdzenia
 
-## Wymagania przed etapami 2–3
-Poniższe decyzje blokują implementację trwałej bazy danych i systemu progresji:
-1. Wybór silnika bazy danych i sposobu połączenia z AMX Mod X.
-2. Krzywa EXP do poziomu 67 000 oraz sposób przechowywania dużych wartości.
-3. Limity statystyk i zasady ich naliczania.
-4. Liczba aktywnych miejsc na perki dla zwykłego gracza i VIP-a.
+## Decyzje zatwierdzone
+- Baza danych: MySQL.
+- Aktywne perki: 2 dla zwykłego gracza i 3 dla VIP-a.
+
+## Decyzje nadal otwarte
+1. Model EXP, krzywa do poziomu 67 000 i bezpieczny sposób przechowywania dużych wartości.
+2. Limity i przeliczniki statystyk. Przygotowana propozycja znajduje się w `docs/statistics-proposal.md` i wymaga akceptacji właściciela.
+
+Sposób połączenia MySQL z AMX Mod X, konfiguracja SQLx i migracje wymagają opracowania technicznego, ale wybór silnika bazy jest już zamknięty.
 
 ## Ograniczenia Pawn i EXP
 Pawn w AMX Mod X używa 32-bitowych komórek ze znakiem, których maksymalna dodatnia wartość wynosi 2 147 483 647. Przy 67 000 poziomach średnia około 32 000 EXP na poziom daje już sumę bliską temu limitowi. Krzywa z wyższą średnią może spowodować przepełnienie.
-Nie implementować sumy całkowitego EXP jako zwykłej 32-bitowej liczby bez obliczeń i testów. Trzeba wybrać model bezpieczny dla Pawn i bazy danych, np. bieżący EXP poziomu, reprezentację wieloczęściową albo BIGINT w SQL z bezpieczną obsługą po stronie pluginu. Sam typ BIGINT w bazie nie usuwa ograniczenia komórki Pawn.
+Nie implementować sumy całkowitego EXP jako zwykłej 32-bitowej liczby bez obliczeń i testów. Trzeba wybrać model bezpieczny dla Pawn i MySQL, np. bieżący EXP poziomu, reprezentację wieloczęściową albo BIGINT w SQL z bezpieczną obsługą po stronie pluginu. Decyzja pozostaje otwarta. Sam typ BIGINT w bazie nie usuwa ograniczenia komórki Pawn.
 
 ## Duże wartości HP
 Standardowy wskaźnik zdrowia CS 1.6 może nie pokazywać poprawnie wartości powyżej 255. Dla dużych pul HP wymagany jest własny licznik HUD. Logika zdrowia i interfejs wyświetlania muszą być testowane osobno.
