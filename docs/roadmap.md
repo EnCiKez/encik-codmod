@@ -6,31 +6,41 @@ Plan określa kolejność prac. Każdy etap kończy się przeglądem kodu i test
 - Polska dokumentacja i zatwierdzona specyfikacja.
 - Podstawowy plugin cod_core.
 - Zasady bezpieczeństwa i ignorowanie plików poufnych.
-- Ustalenie wersji AMX Mod X, kompilatora i środowiska testowego.
+- Potwierdzenie docelowej wersji AMX Mod X. Obecny kod wymaga AMXX 1.9 lub nowszego z uwagi na client_disconnected.
+- Przygotowanie środowiska kompilacji i testów.
 
 ## Etap 1: Rdzeń serwera
 - Wspólne funkcje i stałe.
 - Bezpieczna obsługa połączenia, wejścia do gry i rozłączenia.
 - Rejestrowanie błędów i informacji diagnostycznych.
-- Test ładowania i wyłączania pluginu.
+- Test ładowania i wyłączania pluginu na docelowej wersji AMXX.
+
+## Decyzje wymagane przed etapami 2–3
+Nie rozpoczynamy implementacji trwałych danych i progresji, dopóki właściciel nie zatwierdzi:
+1. Silnika bazy danych i sposobu połączenia z AMX Mod X.
+2. Modelu EXP, krzywej do poziomu 67 000 i bezpiecznego przechowywania wartości bez przepełnień 32-bitowego Pawn.
+3. Limitów statystyk oraz zasad ich naliczania.
+4. Liczby aktywnych miejsc na perki dla zwykłego gracza i VIP-a.
 
 ## Etap 2: Dane graczy
 - Wybór silnika bazy danych.
-- Schemat danych i migracje.
+- Schemat danych i wersjonowane migracje w katalogu data/migrations/.
 - Stabilna identyfikacja SteamID.
 - Profil, zapis i odczyt danych oraz obsługa ponownego połączenia.
+- Testy trwałości i odzyskiwania po restarcie.
 
 ## Etap 3: Rozgrywka podstawowa
 - Team Deathmatch i automatyczne odradzanie.
 - Wynik drużynowy i głosowanie na mapę.
-- EXP, poziomy, punkty statystyk i profile.
+- EXP, poziomy, punkty statystyk i profile po zatwierdzeniu modelu danych i progresji.
 - Testy limitów oraz ochrony przed wielokrotnym przyznaniem nagród.
 
 ## Etap 4: Klasy i walka
 - System wyboru klas.
 - Double Jump i Triple Jump VIP.
 - Zdolności klas, HP i obrażenia po zatwierdzeniu wartości.
-- Perki i ich efekty.
+- Własny licznik HUD dla dużych wartości HP, niezależny od standardowego wskaźnika zdrowia CS 1.6.
+- Perki i ich efekty po ustaleniu liczby aktywnych miejsc.
 
 ## Etap 5: Ekonomia
 - Księga AURY i historia transakcji.
