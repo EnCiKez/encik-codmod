@@ -81,6 +81,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # Database migration and idempotency checks run against MariaDB 10.11.
   test-database:
     runs-on: ubuntu-latest
     services:
