@@ -38,6 +38,12 @@ public OnConfigsExecuted()
     new hostWithPort[96];
     new portNumber;
 
+    if (g_hSqlTuple != Empty_Handle)
+    {
+        log_amx("[COD MOD][SQL] Polaczenie zostalo juz zainicjalizowane. Pomijam ponowna inicjalizacje.");
+        return;
+    }
+
     get_pcvar_string(g_pSqlHost, host, charsmax(host));
     get_pcvar_string(g_pSqlUser, user, charsmax(user));
     get_pcvar_string(g_pSqlPassword, password, charsmax(password));
@@ -58,12 +64,6 @@ public OnConfigsExecuted()
     {
         log_amx("[COD MOD][SQL] Nieprawidlowy port SQL: %s.", port);
         return;
-    }
-
-    if (g_hSqlTuple != Empty_Handle)
-    {
-        SQL_FreeHandle(g_hSqlTuple);
-        g_hSqlTuple = Empty_Handle;
     }
 
     // SQLx odczytuje port z pierwszego argumentu w formacie host:port.
