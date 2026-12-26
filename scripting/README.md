@@ -2,9 +2,11 @@
 
 W tym katalogu przechowujemy pliki źródłowe Pawn (.sma).
 
+## Istniejące pluginy
+- cod_core.sma - rejestracja moda i podstawowa obsługa cyklu życia graczy.
+- cod_storage.sma - konfiguracja SQLx i asynchroniczny test połączenia z MySQL. Na obecnym etapie nie wykonuje jeszcze zapisów profili ani ekonomii.
+
 ## Planowane moduły
-- cod_core.sma - podstawowa obsługa pluginu i cyklu życia graczy.
-- cod_storage.sma - zapis danych i baza MySQL przez moduł SQLx.
 - cod_player.sma - profile, EXP, poziomy i statystyki.
 - cod_classes.sma - klasy i zdolności.
 - cod_economy.sma - AURA, sklep i transakcje.
@@ -15,6 +17,16 @@ W tym katalogu przechowujemy pliki źródłowe Pawn (.sma).
 - cod_admin.sma - właściciel, administratorzy i logi.
 - cod_ui.sma - menu, HUD i komunikaty.
 
-Lista opisuje plan. Nie oznacza, że wszystkie wymienione pluginy zostały już napisane. Wspólne pliki include dodamy po zaprojektowaniu pierwszego interfejsu modułów.
+## Uruchomienie modułu storage
+1. Włącz moduł SQLx w AMX Mod X.
+2. Skompiluj cod_storage.sma kompilatorem zgodnym z AMX Mod X 1.9+.
+3. Dodaj cod_core.amxx i cod_storage.amxx do listy pluginów. Rdzeń powinien być ładowany przed modułem storage.
+4. Skopiuj configs/sql.cfg.example do lokalnego sql.cfg, uzupełnij dane i ładuj plik z server.cfg.
+5. Utwórz bazę i użytkownika MySQL z uprawnieniami tylko do tej bazy.
+6. Zastosuj migrację data/migrations/001_initial_schema.sql przed uruchomieniem modułu.
+
+Nie commituj lokalnego sql.cfg, prawdziwych haseł ani danych produkcyjnych.
+
+Lista modułów opisuje plan. Nie oznacza, że wszystkie wymienione pluginy zostały już napisane. Wspólne pliki include dodamy po zaprojektowaniu interfejsów modułów.
 
 Skompilowane pliki .amxx są artefaktami budowania i nie powinny trafiać do repozytorium.
