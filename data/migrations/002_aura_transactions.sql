@@ -1,7 +1,7 @@
 -- COD MOD by EnCiK
--- Migracja 002: dziennik transakcji AURA i atomowa, idempotentna operacja portfela.
--- Wymaga migracji 001_initial_schema.sql oraz InnoDB.
--- Kwota pojedynczej operacji jest signed BIGINT; saldo pozostaje BIGINT UNSIGNED.
+-- Migracja 002: idempotentne transakcje AURA.
+-- Wymaga 001_initial_schema.sql oraz InnoDB.
+-- MVP ogranicza saldo AURA do zakresu bezpiecznego dla komorki Pawn (signed 32-bit).
 
 CREATE TABLE IF NOT EXISTS cod_aura_transactions (
     transaction_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -23,7 +23,7 @@ DROP PROCEDURE IF EXISTS cod_apply_aura_transaction;
 
 DELIMITER //
 CREATE PROCEDURE cod_apply_aura_transaction(
-    IN p_operation_id VARCHAR(64),
+    IN p_operation_id VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
     IN p_player_id BIGINT UNSIGNED,
     IN p_delta BIGINT,
     IN p_reason VARCHAR(64)
@@ -37,7 +37,7 @@ proc: BEGIN
         ROLLBACK;
         SELECT 'DUPLICATE' AS status, balance_after AS balance
         FROM cod_aura_transactions
-        WHERE operation_id = p_operation_id;
+        WHERE BINARY operation_id = BINARY p_operation_id;
     END;
 
     DECLARE EXIT HANDLER FOR NOT FOUND
@@ -62,8 +62,6 @@ proc: BEGIN
 
     START TRANSACTION;
 
-    -- Rezerwacja unikalnego identyfikatora operacji. Duplikat oznacza retry,
-    -- a handler zwraca wynik poprzedniej, zatwierdzonej operacji.
     INSERT INTO cod_aura_transactions (operation_id, player_id, amount, balance_after, reason)
     VALUES (p_operation_id, p_player_id, p_delta, 0, p_reason);
 
@@ -74,8 +72,8 @@ proc: BEGIN
 
     SET v_new_balance = CAST(v_balance AS DECIMAL(20,0)) + CAST(p_delta AS DECIMAL(20,0));
 
-    IF v_new_balance < 0 OR v_new_balance > 18446744073709551615 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'AURA_BALANCE_OUT_OF_RANGE';
+    IF v_new_balance < 0 OR v_new_balance > 2147483647 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'AURA_BALANCE_OUT_OF_MVP_RANGE';
     END IF;
 
     UPDATE cod_player_wallets
@@ -84,7 +82,7 @@ proc: BEGIN
 
     UPDATE cod_aura_transactions
     SET balance_after = CAST(v_new_balance AS UNSIGNED)
-    WHERE operation_id = p_operation_id;
+    WHERE BINARY operation_id = BINARY p_operation_id;
 
     COMMIT;
 
