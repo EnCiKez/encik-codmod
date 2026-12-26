@@ -5,6 +5,15 @@ on:
     branches: [main]
     paths:
       - "scripting/**"
+      - "data/migrations/**"
+      - "tests/sql/**"
+      - ".github/workflows/compile-amxx.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripting/**"
+      - "data/migrations/**"
+      - "tests/sql/**"
       - ".github/workflows/compile-amxx.yml"
   workflow_dispatch:
 
@@ -71,3 +80,54 @@ jobs:
           path: build/*.amxx
           if-no-files-found: error
           retention-days: 30
+
+  test-database:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: codmod-ci-root
+          MARIADB_DATABASE: codmod
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      MYSQL_PWD: codmod-ci-root
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install MariaDB client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
+      - name: Apply schema migrations
+        run: |
+          set -euo pipefail
+          mysql --protocol=tcp -h 127.0.0.1 -uroot codmod < data/migrations/001_initial_schema.sql
+          mysql --protocol=tcp -h 127.0.0.1 -uroot codmod < data/migrations/002_aura_transactions.sql
+      - name: Verify idempotent AURA transactions
+        run: |
+          set -euo pipefail
+          mysql --protocol=tcp -h 127.0.0.1 -uroot codmod <<'SQL'
+          INSERT INTO cod_players (steamid, nickname)
+          VALUES ('STEAM_0:1:987654321', 'CI AURA Test')
+          ON DUPLICATE KEY UPDATE nickname = VALUES(nickname);
+          SET @player_id = (SELECT player_id FROM cod_players WHERE steamid = 'STEAM_0:1:987654321');
+          INSERT IGNORE INTO cod_player_wallets (player_id, aura) VALUES (@player_id, 0);
+          CALL cod_apply_aura_transaction('ci-aura-credit-001', @player_id, 100, 'ci_test');
+          CALL cod_apply_aura_transaction('ci-aura-credit-001', @player_id, 100, 'ci_test_retry');
+          CALL cod_apply_aura_transaction('ci-aura-spend-001', @player_id, -40, 'ci_test_spend');
+          SQL
+          RESULT="$(mysql --protocol=tcp -N -h 127.0.0.1 -uroot codmod -e "SELECT CONCAT(aura, '|', (SELECT COUNT(*) FROM cod_aura_transactions)) FROM cod_player_wallets")"
+          test "${RESULT}" = "60|2"
+          if mysql --protocol=tcp -h 127.0.0.1 -uroot codmod -e "CALL cod_apply_aura_transaction('ci-aura-insufficient-001', (SELECT player_id FROM cod_players WHERE steamid='STEAM_0:1:987654321'), -1000, 'ci_test_fail')"; then
+            echo "Błąd: transakcja z niewystarczającym saldem została zaakceptowana."
+            exit 1
+          fi
+          RESULT="$(mysql --protocol=tcp -N -h 127.0.0.1 -uroot codmod -e "SELECT CONCAT(aura, '|', (SELECT COUNT(*) FROM cod_aura_transactions)) FROM cod_player_wallets")"
+          test "${RESULT}" = "60|2"
