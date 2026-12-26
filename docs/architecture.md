@@ -10,6 +10,8 @@
 - Połączenie pluginów AMX Mod X z MySQL opieramy na module SQLx.
 - Pierwszy plugin `cod_storage.sma` wykonuje asynchroniczny test `SELECT 1`. Na tym etapie nie zapisuje jeszcze profili ani ekonomii.
 - Dane dostępowe są przekazywane przez lokalne cvars `cod_sql_*`; hasło ma flagę `FCVAR_PROTECTED` i nie trafia do repozytorium.
+- Port jest przekazywany w pierwszym argumencie SQLx jako `host:port`, zgodnie z API modułu; osobny argument portu nie istnieje.
+- Zestaw znaków połączenia jest ustawiany na `utf8mb4`.
 - Szczegóły puli połączeń, ponawiania połączeń i kolejkowania zapisów wymagają implementacji przed uruchomieniem systemu profili.
 
 ## Podział na pluginy
