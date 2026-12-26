@@ -2,6 +2,12 @@
 
 Ten dokument jest źródłem zatwierdzonych decyzji dotyczących rozgrywki. Wartości i mechaniki oznaczone jako nierozstrzygnięte wymagają decyzji właściciela przed implementacją.
 
+## Decyzje techniczne projektu
+- Baza danych: MySQL.
+- Model naliczania i przechowywania EXP: nierozstrzygnięty. Wymaga osobnej decyzji przed implementacją progresji.
+- Statystyki: limity i przeliczniki są na etapie propozycji opisanej w `docs/statistics-proposal.md`; nie są jeszcze zatwierdzone.
+- Aktywne miejsca na perki: 2 dla zwykłego gracza i 3 dla VIP-a.
+
 ## 1. Podstawy serwera
 - Gra: Counter-Strike 1.6.
 - Tryb: Team Deathmatch, CT kontra TT.
