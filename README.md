@@ -15,7 +15,7 @@ Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 
 Repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacji. Mechaniki oznaczone jako nierozstrzygnięte nie mogą być wdrażane na podstawie wymyślonych wartości.
 
-## Planowane systemy
+## MVP i testy\n- Instrukcja wdrożenia i odbioru: `docs/MVP-TESTING.md`\n- Build MVP: core, storage, 3 klasy testowe i 1 perk testowy.\n\n## Planowane systemy
 - Team Deathmatch, automatyczne odradzanie i głosowanie na mapę
 - 16 klas startowych i klasa premium GOAT (katalog: `configs/classes.json`)
 - 60 perków, ekwipunek, sloty 2/3 i planowany rynek (katalog: `configs/perks.json`)
