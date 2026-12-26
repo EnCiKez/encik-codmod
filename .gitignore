@@ -1,0 +1,27 @@
+# Build output
+*.amxx
+*.o
+*.obj
+*.map
+*.log
+
+# Local runtime data
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.sql
+!data/README.md
+
+# Secrets and local configuration
+.env
+.env.*
+*.key
+*.pem
+rcon_password.cfg
+users.ini
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
