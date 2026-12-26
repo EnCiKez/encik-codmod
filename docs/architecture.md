@@ -9,7 +9,7 @@
 - Wybrany silnik trwałej bazy danych: MySQL/MariaDB, z MariaDB 10.11 LTS lub nowszą jako pierwszym środowiskiem docelowym.
 - AMX Mod X SQLx używa stosu klienckiego, którego zgodność z domyślnym uwierzytelnianiem MySQL 8 `caching_sha2_password` nie jest jeszcze potwierdzona. Nie wdrażamy MySQL 8 bez testu połączenia na docelowym binarium i właściwego pluginu uwierzytelniania konta.
 - Połączenie pluginów AMX Mod X z bazą opieramy na module SQLx.
-- Pierwszy plugin `cod_storage.sma` wykonuje asynchroniczny test `SELECT 1`. Na tym etapie nie zapisuje jeszcze profili ani ekonomii.
+- `cod_storage.sma` wykonuje asynchroniczny test `SELECT 1`; pełny cykl profilu i wywołanie transakcji z Pawn pozostają kolejnym krokiem implementacji.\n- Migracja `002_aura_transactions.sql` dodaje dziennik operacji AURA z unikalnym `operation_id` oraz procedurę `cod_apply_aura_transaction`. Procedura rezerwuje identyfikator operacji, blokuje wiersz portfela, sprawdza zakres salda i zapisuje zmianę w jednej transakcji InnoDB. Powtórzenie identycznego `operation_id` zwraca poprzedni wynik bez ponownego naliczenia.
 - Dane dostępowe są przekazywane przez lokalne cvars `cod_sql_*`; hasło ma flagę `FCVAR_PROTECTED` i nie trafia do repozytorium.
 - Plugin odczytuje konfigurację w `OnConfigsExecuted()`, po wykonaniu plików konfiguracyjnych serwera i mapy. Loguje niesekretne wartości diagnostyczne przed próbą połączenia.
 - Port jest przekazywany w pierwszym argumencie SQLx jako `host:port`, zgodnie z API modułu; osobny argument portu nie istnieje.
