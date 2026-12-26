@@ -3,7 +3,8 @@
 Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 
 ## Stan projektu
-- Etap: przygotowanie fundamentów i specyfikacji
+- Etap: fundamenty i specyfikacja techniczna
+- Wymagane środowisko dla obecnego rdzenia: AMX Mod X 1.9 lub nowszy
 - Gra: Counter-Strike 1.6
 - Główny tryb: Team Deathmatch (CT kontra TT)
 - Maksymalny poziom: 67 000
@@ -22,7 +23,8 @@ To repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokument
 - Trwały zapis danych, dziennik działań i zabezpieczenia przed exploitami
 
 ## Struktura repozytorium
-- docs/ - specyfikacja i decyzje techniczne
+- docs/ - specyfikacja, architektura, plan i decyzje do zatwierdzenia
+- data/migrations/ - wersjonowane migracje SQL
 - scripting/ - kod źródłowy Pawn dla AMX Mod X
 - configs/ - przykładowe konfiguracje
 - data/ - dokumentacja danych i migracje bazy
