@@ -4,7 +4,7 @@ W tym katalogu przechowujemy pliki źródłowe Pawn (.sma).
 
 ## Planowane moduły
 - cod_core.sma - podstawowa obsługa pluginu i cyklu życia graczy.
-- cod_storage.sma - zapis danych i baza.
+- cod_storage.sma - zapis danych i baza MySQL przez moduł SQLx.
 - cod_player.sma - profile, EXP, poziomy i statystyki.
 - cod_classes.sma - klasy i zdolności.
 - cod_economy.sma - AURA, sklep i transakcje.
