@@ -127,6 +127,9 @@ jobs:
           set -euo pipefail
           mysql --protocol=tcp -h 127.0.0.1 -uroot codmod < data/migrations/001_initial_schema.sql
           mysql --protocol=tcp -h 127.0.0.1 -uroot codmod < data/migrations/002_aura_transactions.sql
+          mysql --protocol=tcp -h 127.0.0.1 -uroot codmod < data/migrations/003_classes_perks_inventory.sql
+          TABLE_COUNT="$(mysql --protocol=tcp -N -h 127.0.0.1 -uroot codmod -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('cod_player_loadouts','cod_player_perks','cod_perk_trade_log','cod_perk_market')")"
+          test "${TABLE_COUNT}" = "4"
       - name: Verify AURA transactions
         run: |
           set -euo pipefail
