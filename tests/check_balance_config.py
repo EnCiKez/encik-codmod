@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Waliduje bazowy profil balansu klas i perkow COD MOD by EnCiK."""
+import json
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+CLASSES = json.loads((ROOT / "configs/classes.json").read_text(encoding="utf-8"))
+PERKS = json.loads((ROOT / "configs/perks.json").read_text(encoding="utf-8"))
+EXPECTED_CAPS = {
+    "damage_pct": 25,
+    "headshot_damage_pct": 30,
+    "speed_pct": 12,
+    "bonus_health_pct": 20,
+    "damage_reduction_pct": 25,
+    "reload_pct": 20,
+    "critical_chance_pct": 10,
+    "lifesteal_pct": 5,
+    "aura_bonus_pct": 25,
+    "drop_chance_pct": 10,
+    "fire_rate_pct": 10
+}
+def main():
+    errors = []
+    if len(CLASSES["classes"]) != 16: errors.append("Katalog musi zawierac 16 klas startowych.")
+    ids = [p["id"] for p in PERKS["perks"]]
+    if len(ids) != 60: errors.append(f"Oczekiwano 60 perkow, jest {len(ids)}.")
+    if len(ids) != len(set(ids)): errors.append("Identyfikatory perkow nie sa unikalne.")
+    goat = next((c for c in CLASSES.get("premium_classes", []) if c["id"] == "goat"), None)
+    if not goat or goat["bonuses"] != {"damage_pct": 10, "health_pct": 10, "headshot_damage_pct": 5}:
+        errors.append("GOAT nie odpowiada profilowi TDM v1.")
+    profile = PERKS.get("balance_profile", {})
+    if profile.get("id") != "encik_tdm_v1": errors.append("Brak profilu encik_tdm_v1.")
+    if profile.get("status") != "target_caps_not_yet_enforced_by_runtime": errors.append("Nieprawidlowy status limitow runtime.")
+    if profile.get("stacking") != "additive": errors.append("Bonusy musza byc sumowane addytywnie.")
+    if profile.get("caps") != EXPECTED_CAPS: errors.append("Limity nie zgadzaja sie z TDM v1.")
+    for p in PERKS["perks"]:
+        if not isinstance(p.get("effect", {}).get("value"), (int, float)): errors.append(f"Nieprawidlowa wartosc: {p['id']}.")
+        if p.get("duplicate_policy") != "discard": errors.append(f"Niezgodna polityka duplikatow: {p['id']}.")
+    if errors:
+        print("FAIL: bledy konfiguracji balansu:")
+        for e in errors: print(" - " + e)
+        return 1
+    print("OK: 16 klas, 60 unikalnych perkow, GOAT i profil balansu TDM v1.")
+    print("UWAGA: limity sa specyfikacja docelowa; runtime musi je jeszcze egzekwowac.")
+    return 0
+if __name__ == "__main__": raise SystemExit(main())

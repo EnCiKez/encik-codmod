@@ -31,7 +31,7 @@
       "category": "offense",
       "effect": {
         "type": "damage_pct",
-        "value": 8
+        "value": 6
       },
       "description": "Zwiększa obrażenia, ale obniża maksymalne HP o 4%.",
       "rarity": "common",
@@ -44,7 +44,7 @@
       "category": "offense",
       "effect": {
         "type": "headshot_damage_pct",
-        "value": 12
+        "value": 10
       },
       "description": "Zwiększa obrażenia zadawane w głowę.",
       "rarity": "common",
@@ -57,7 +57,7 @@
       "category": "offense",
       "effect": {
         "type": "low_hp_damage_pct",
-        "value": 15
+        "value": 12
       },
       "description": "Zadajesz więcej obrażeń celom z mniej niż 30% HP.",
       "rarity": "common",
@@ -70,7 +70,7 @@
       "category": "offense",
       "effect": {
         "type": "armor_penetration_pct",
-        "value": 10
+        "value": 8
       },
       "description": "Część pancerza przeciwnika jest ignorowana.",
       "rarity": "common",
@@ -83,7 +83,7 @@
       "category": "offense",
       "effect": {
         "type": "last_bullet_damage_pct",
-        "value": 20
+        "value": 15
       },
       "description": "Ostatni nabój w magazynku zadaje większe obrażenia.",
       "rarity": "common",
@@ -96,7 +96,7 @@
       "category": "offense",
       "effect": {
         "type": "close_damage_pct",
-        "value": 10
+        "value": 8
       },
       "description": "Premia do obrażeń na krótkim dystansie.",
       "rarity": "common",
@@ -109,7 +109,7 @@
       "category": "offense",
       "effect": {
         "type": "far_damage_pct",
-        "value": 8
+        "value": 7
       },
       "description": "Premia do obrażeń na dużym dystansie.",
       "rarity": "common",
@@ -122,7 +122,7 @@
       "category": "offense",
       "effect": {
         "type": "fire_rate_pct",
-        "value": 5
+        "value": 4
       },
       "description": "Nieznacznie zwiększa szybkostrzelność.",
       "rarity": "common",
@@ -135,7 +135,7 @@
       "category": "offense",
       "effect": {
         "type": "revenge_damage_pct",
-        "value": 12
+        "value": 10
       },
       "description": "Premia przeciwko ostatniemu przeciwnikowi, który cię zabił.",
       "rarity": "common",
@@ -148,7 +148,7 @@
       "category": "offense",
       "effect": {
         "type": "low_target_damage_pct",
-        "value": 10
+        "value": 8
       },
       "description": "Większe obrażenia celom poniżej 20% HP.",
       "rarity": "common",
@@ -161,7 +161,7 @@
       "category": "defense",
       "effect": {
         "type": "health_pct",
-        "value": 10
+        "value": 8
       },
       "description": "Zwiększa maksymalne HP.",
       "rarity": "common",
@@ -174,7 +174,7 @@
       "category": "defense",
       "effect": {
         "type": "armor_pct",
-        "value": 15
+        "value": 10
       },
       "description": "Zwiększa skuteczność pancerza.",
       "rarity": "common",
@@ -200,7 +200,7 @@
       "category": "defense",
       "effect": {
         "type": "damage_reduction_pct",
-        "value": 5
+        "value": 4
       },
       "description": "Zmniejsza otrzymywane obrażenia.",
       "rarity": "common",
@@ -213,7 +213,7 @@
       "category": "defense",
       "effect": {
         "type": "explosion_reduction_pct",
-        "value": 20
+        "value": 15
       },
       "description": "Zmniejsza obrażenia od wybuchów.",
       "rarity": "common",
@@ -291,7 +291,7 @@
       "category": "mobility",
       "effect": {
         "type": "speed_pct",
-        "value": 5
+        "value": 4
       },
       "description": "Zwiększa prędkość poruszania.",
       "rarity": "common",
@@ -317,7 +317,7 @@
       "category": "mobility",
       "effect": {
         "type": "speed_pct",
-        "value": 8
+        "value": 6
       },
       "description": "Zwiększa prędkość, ale zmniejsza HP o 5%.",
       "rarity": "common",
@@ -330,7 +330,7 @@
       "category": "mobility",
       "effect": {
         "type": "reload_pct",
-        "value": 12
+        "value": 10
       },
       "description": "Przyspiesza przeładowanie.",
       "rarity": "common",
@@ -421,7 +421,7 @@
       "category": "economy",
       "effect": {
         "type": "aura_kill_pct",
-        "value": 10
+        "value": 8
       },
       "description": "Zwiększa AURĘ za zabójstwa.",
       "rarity": "rare",
@@ -434,7 +434,7 @@
       "category": "economy",
       "effect": {
         "type": "aura_headshot_pct",
-        "value": 15
+        "value": 10
       },
       "description": "Dodatkowa AURA za headshot.",
       "rarity": "rare",
@@ -447,7 +447,7 @@
       "category": "economy",
       "effect": {
         "type": "aura_assist_pct",
-        "value": 20
+        "value": 15
       },
       "description": "Zwiększa AURĘ za asysty.",
       "rarity": "rare",
@@ -460,7 +460,7 @@
       "category": "economy",
       "effect": {
         "type": "drop_chance_pct",
-        "value": 5
+        "value": 3
       },
       "description": "Mała premia do szansy na zwykły drop perku.",
       "rarity": "rare",
@@ -473,7 +473,7 @@
       "category": "economy",
       "effect": {
         "type": "mission_reward_pct",
-        "value": 10
+        "value": 8
       },
       "description": "Zwiększa nagrody z misji.",
       "rarity": "rare",
@@ -486,7 +486,7 @@
       "category": "economy",
       "effect": {
         "type": "aura_all_pct",
-        "value": 5
+        "value": 4
       },
       "description": "Zwiększa zdobywaną AURĘ ze źródeł objętych limitem.",
       "rarity": "rare",
@@ -512,7 +512,7 @@
       "category": "economy",
       "effect": {
         "type": "streak_aura_pct",
-        "value": 10
+        "value": 8
       },
       "description": "Zwiększa AURĘ za serię zabójstw.",
       "rarity": "epic",
@@ -525,7 +525,7 @@
       "category": "economy",
       "effect": {
         "type": "daily_reward_pct",
-        "value": 8
+        "value": 6
       },
       "description": "Zwiększa nagrody dzienne, jeśli reguły wydarzenia na to pozwalają.",
       "rarity": "epic",
@@ -538,7 +538,7 @@
       "category": "economy",
       "effect": {
         "type": "crate_bonus_pct",
-        "value": 5
+        "value": 3
       },
       "description": "Premia do dodatkowej nagrody ze skrzynki, bez zmiany gwarantowanej zawartości.",
       "rarity": "epic",
@@ -551,7 +551,7 @@
       "category": "utility",
       "effect": {
         "type": "recoil_pct",
-        "value": -12
+        "value": -10
       },
       "description": "Zmniejsza odrzut broni.",
       "rarity": "epic",
@@ -564,7 +564,7 @@
       "category": "utility",
       "effect": {
         "type": "ammo_use_pct",
-        "value": -8
+        "value": -6
       },
       "description": "Szansa na oszczędzenie amunicji jest symulowana jako mniejsze zużycie.",
       "rarity": "epic",
@@ -603,7 +603,7 @@
       "category": "utility",
       "effect": {
         "type": "grenade_damage_pct",
-        "value": 10
+        "value": 8
       },
       "description": "Zwiększa obrażenia zadawane granatami.",
       "rarity": "epic",
@@ -642,7 +642,7 @@
       "category": "utility",
       "effect": {
         "type": "boss_damage_pct",
-        "value": 12
+        "value": 10
       },
       "description": "Zwiększa obrażenia zadawane bossowi, bez wpływu na zwykłych graczy.",
       "rarity": "epic",
@@ -681,7 +681,7 @@
       "category": "special",
       "effect": {
         "type": "critical_chance_pct",
-        "value": 3
+        "value": 2
       },
       "description": "Niewielka szansa na krytyczne obrażenia. Podlega globalnemu limitowi.",
       "rarity": "legendary",
@@ -694,7 +694,7 @@
       "category": "special",
       "effect": {
         "type": "critical_damage_pct",
-        "value": 25
+        "value": 20
       },
       "description": "Zwiększa siłę krytycznego trafienia.",
       "rarity": "legendary",
@@ -733,7 +733,7 @@
       "category": "special",
       "effect": {
         "type": "fire_rate_pct",
-        "value": 8
+        "value": 6
       },
       "description": "Zwiększa szybkostrzelność, ale zwiększa odrzut o 5%.",
       "rarity": "legendary",
@@ -746,7 +746,7 @@
       "category": "special",
       "effect": {
         "type": "lifesteal_pct",
-        "value": 3
+        "value": 2
       },
       "description": "Odzyskujesz małą część zadanych obrażeń, z limitem na sekundę.",
       "rarity": "legendary",
@@ -805,5 +805,30 @@
       "tradeable": true,
       "duplicate_policy": "discard"
     }
-  ]
+  ],
+  "balance_profile": {
+    "id": "encik_tdm_v1",
+    "status": "target_caps_not_yet_enforced_by_runtime",
+    "stacking": "additive",
+    "caps": {
+      "damage_pct": 25,
+      "headshot_damage_pct": 30,
+      "speed_pct": 12,
+      "bonus_health_pct": 20,
+      "damage_reduction_pct": 25,
+      "reload_pct": 20,
+      "critical_chance_pct": 10,
+      "lifesteal_pct": 5,
+      "aura_bonus_pct": 25,
+      "drop_chance_pct": 10,
+      "fire_rate_pct": 10
+    },
+    "rules": [
+      "Bonusy z klasy, perkow, VIP i statystyk sumuja sie addytywnie.",
+      "Kazdy limit dotyczy lacznej wartosci ze wszystkich zrodel.",
+      "Efekty 1/X nie moga byc kumulowane przez kilka perkow.",
+      "Efekty natychmiastowego zabicia gracza sa zabronione.",
+      "Bonusy ekonomiczne podlegaja limitom i nie moga tworzyc petli nagrod."
+    ]
+  }
 }

@@ -209,11 +209,11 @@
       "role": "Premium powerhouse",
       "double_jump": true,
       "bonuses": {
-        "damage_pct": 12,
-        "health_pct": 12,
-        "headshot_damage_pct": 8
+        "damage_pct": 10,
+        "health_pct": 10,
+        "headshot_damage_pct": 5
       },
-      "balance_note": "Wymaga testów i osobnej kontry. Zakup nie daje uprawnień administracyjnych."
+      "balance_note": "Premium: mocna klasa, ale jej bonusy podlegaja tym samym limitom co pozostale klasy. Nie daje uprawnien administracyjnych."
     }
   ]
 }
