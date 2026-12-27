@@ -60,3 +60,13 @@ Przy każdym teście zapisujemy środowisko oraz dokładne wersje zależności. 
 - Testy kompilacji (job `compile`): kompilacja `scripting/` i testów AMXX 1.10. Lokalnie amxxpc jest 32-bitowy, więc kompilacja odbywa się wyłącznie w CI.
 - Testy SQL (job `test-database`): migracje i procedura `cod_apply_aura_transaction`. Nie obejmują natywów `cod_storage`.
 - Testy wymagające serwera CS 1.6 (ReGameDLL/AMXX): nie zostały uruchomione. Wymagają dostępu do serwera.
+
+## Pliki testów logiki (tests/logic)
+
+- `test_cod_logic.sma`: HP, obrażenia, prędkość, Double Jump, przełącznik AURA, tożsamość (wersja podstawowa).
+- `test_identity.sma`: pełny format SteamID wg ReHLDS: akceptowane i odrzucane wartości, porównanie authid (patrz `docs/identity-audit.md`).
+- `test_callbacks.sma`: sesja callbacków (`COD_SessionIsCurrent`, `COD_NextSession`) i decyzja kolejki zdarzeń (`COD_EventAction`), patrz `docs/storage-audit.md` i `docs/event-queue-design.md`.
+
+Łańcuchy w testach są budowane znak po znaku. Literały tekstowe i inicjalizatory tablic są pakowane inaczej przez pawncc, więc nie są używane jako dane wejściowe.
+
+Testy callbacków SQL i zdarzeń w pluginie (`GetSessionSlot`, natywy) nie są testami jednostkowymi. Wymagają serwera i bazy.

@@ -62,59 +62,133 @@ stock bool:COD_StartsWith(const text[], const prefix[])
     return true;
 }
 
-// Czy SteamID nadaje się do trwałego profilu. Odrzucamy identyfikatory, które nie są unikalne
-// (LAN, boty, HLTV) i tymczasowe (PENDING), bo wiele osób dzieliłoby wtedy jeden profil.
+// Porównanie dwóch identyfikatorów znak po znaku (bez rozróżniania zakończenia łańcucha).
+stock bool:COD_SameAuthId(const a[], const b[])
+{
+    new i = 0;
+    while (i < 64 && a[i] == b[i])
+    {
+        if (a[i] == 0)
+        {
+            return true;
+        }
+        i++;
+    }
+    return false;
+}
+
+stock bool:COD_IsDigitCell(c)
+{
+    return c >= '0' && c <= '9';
+}
+
+// Kanoniczny SteamID wypisywany przez silnik ReHLDS (SV_GetIDString): "STEAM_X:Y:Z".
+//   X ∈ {0,1}, Y ∈ {0,1}, Z: 1-10 cyfr, bez wiodącego zera, 1 ≤ Z ≤ 4294967295.
+// Wartości LAN/PENDING, VALVE_*, HLTV, BOT i UNKNOWN nie przechodzą walidacji.
+stock bool:COD_IsValidSteam2Id(const authid[])
+{
+    if (authid[0] != 'S' || authid[1] != 'T' || authid[2] != 'E' || authid[3] != 'A'
+        || authid[4] != 'M' || authid[5] != '_')
+    {
+        return false;
+    }
+    if (authid[6] != '0' && authid[6] != '1')
+    {
+        return false;
+    }
+    if (authid[7] != ':')
+    {
+        return false;
+    }
+    if (authid[8] != '0' && authid[8] != '1')
+    {
+        return false;
+    }
+    if (authid[9] != ':')
+    {
+        return false;
+    }
+
+    new len = 0;
+    while (authid[10 + len] != 0)
+    {
+        if (len >= 10 || !COD_IsDigitCell(authid[10 + len]))
+        {
+            return false;
+        }
+        len++;
+    }
+
+    if (len == 0)
+    {
+        return false;
+    }
+    // Wiodące zero albo Z = 0 (konto nie istnieje).
+    if (authid[10] == '0')
+    {
+        return false;
+    }
+    if (len == 10)
+    {
+        // 4294967295 = 429496729 * 10 + 5. Porównujemy bez przepełnienia 32-bit.
+        new head = 0;
+        for (new i = 0; i < 9; i++)
+        {
+            head = head * 10 + (authid[10 + i] - '0');
+        }
+        new last = authid[19] - '0';
+        if (head > 429496729 || (head == 429496729 && last > 5))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Trwały profil wymaga pełnego, kanonicznego SteamID.
 stock bool:COD_IsPersistentSteamId(const authid[])
 {
-    // Prefiksy budowane znak po znaku: literały tekstowe i inicjalizatory tablic
-    // są pakowane inaczej przez pawncc i amxxpc.
-    new prefixLan[10];
-    prefixLan[0] = 'S';
-    prefixLan[1] = 'T';
-    prefixLan[2] = 'E';
-    prefixLan[3] = 'A';
-    prefixLan[4] = 'M';
-    prefixLan[5] = '_';
-    prefixLan[6] = 'I';
-    prefixLan[7] = 'D';
-    prefixLan[8] = '_';
-    prefixLan[9] = 0;
-    new prefixBot[4];
-    prefixBot[0] = 'B';
-    prefixBot[1] = 'O';
-    prefixBot[2] = 'T';
-    prefixBot[3] = 0;
-    new prefixHltv[5];
-    prefixHltv[0] = 'H';
-    prefixHltv[1] = 'L';
-    prefixHltv[2] = 'T';
-    prefixHltv[3] = 'V';
-    prefixHltv[4] = 0;
-    new prefixSteam[7];
-    prefixSteam[0] = 'S';
-    prefixSteam[1] = 'T';
-    prefixSteam[2] = 'E';
-    prefixSteam[3] = 'A';
-    prefixSteam[4] = 'M';
-    prefixSteam[5] = '_';
-    prefixSteam[6] = 0;
+    return COD_IsValidSteam2Id(authid);
+}
 
-    if (authid[0] == 0)
+// Callback SQL może zaksięgować wynik tylko wtedy, gdy slot nadal należy do tej samej sesji
+// (ten sam identyfikator sesji, połączony, ten sam authid jak przy zapytaniu).
+stock bool:COD_SessionIsCurrent(storedSession, callbackSession, bool:connected, bool:sameAuth)
+{
+    return storedSession > 0 && storedSession == callbackSession && connected && sameAuth;
+}
+
+// Kolejny identyfikator sesji (globalny, rośnie w obrębie działania pluginu).
+stock COD_NextSession(current)
+{
+    if (current >= 2147483646)
     {
-        return false;
+        return 1;
     }
+    return current + 1;
+}
 
-    if (COD_StartsWith(authid, prefixLan))
+#define COD_EVT_CREDIT 1
+#define COD_EVT_QUEUE 2
+#define COD_EVT_DROP_NO_OWNER 3
+#define COD_EVT_DROP_FULL 4
+
+// Decyzja dla zabójstwa: zaksięgować od razu, odłożyć do kolejki profilu czy odrzucić (z logiem).
+stock COD_EventAction(bool:connected, bool:profileLoaded, queueCount, queueMax)
+{
+    if (!connected)
     {
-        return false;
+        return COD_EVT_DROP_NO_OWNER;
     }
-
-    if (COD_StartsWith(authid, prefixBot) || COD_StartsWith(authid, prefixHltv))
+    if (profileLoaded)
     {
-        return false;
+        return COD_EVT_CREDIT;
     }
-
-    return COD_StartsWith(authid, prefixSteam);
+    if (queueCount >= queueMax)
+    {
+        return COD_EVT_DROP_FULL;
+    }
+    return COD_EVT_QUEUE;
 }
 
 // Porównanie liczb zmiennoprzecinkowych z tolerancją.

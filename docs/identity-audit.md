@@ -4,7 +4,7 @@ Status: audyt. Zasady identyfikacji w kodzie zmieniono tylko tam, gdzie opisano 
 
 ## Źródło formatów
 
-Źródło: ReHLDS `rehlds/engine/sv_main.cpp`, funkcja `SV_GetIDString` (rewizja `REHLDS_REV`, klon z GitHub, sprawdzony w tym audycie). Dodatkowo `SV_GetClientIDString` i `host_cmd.cpp` (status, BOT).
+Źródło: ReHLDS `rehlds/engine/sv_main.cpp`, funkcja `SV_GetIDString` (rewizja `8305936` (dreamstalker/rehlds, klon z GitHub podczas audytu)). Dodatkowo `SV_GetClientIDString` i `host_cmd.cpp` (status, BOT).
 
 | Wartość zwracana przez silnik | Warunek | Trwała? | Obsługa w MOD |
 |---|---|---|---|
@@ -47,4 +47,5 @@ Decyzja dla właściciela: (a) zostawić odrzucanie (stan obecny, bezpieczniejsz
 
 ## Callbacki
 
-Patrz `docs/storage-audit.md` (sekcja „Sesja callbacków”).
+Sesja callbacków: patrz `docs/storage-audit.md`.
+

@@ -15,6 +15,11 @@ new bool:g_bProfileLoaded[MAX_PLAYERS + 1];
 new g_iPlayerId[MAX_PLAYERS + 1];
 new g_iAura[MAX_PLAYERS + 1];
 new g_iOperationCounter;
+// Sesja slotu: identyfikator nadawany przy autoryzacji, z zapisanym authid.
+// Callbacki SQL księgują wynik tylko dla bieżącej sesji (GetSessionSlot).
+new g_iSession[MAX_PLAYERS + 1];
+new g_sSessionAuth[MAX_PLAYERS + 1][40];
+new g_iSessionCounter;
 new g_pKillRewards;
 
 public plugin_natives()
@@ -97,6 +102,7 @@ public OnDatabasePing(failState, Handle:query, error[], errorCode, data[], dataS
 
 public client_authorized(id)
 {
+    EnsureSession(id);
     if (g_bSqlReady)
         LoadPlayerProfile(id);
 }
@@ -123,31 +129,60 @@ public plugin_end()
     }
 }
 
+EnsureSession(id)
+{
+    if (g_iSession[id] > 0)
+        return;
+
+    g_iSessionCounter = COD_NextSession(g_iSessionCounter);
+    g_iSession[id] = g_iSessionCounter;
+    get_user_authid(id, g_sSessionAuth[id], 39);
+}
+
+// Zwraca slot tylko wtedy, gdy callback nadal dotyczy bieżącej sesji tego gracza
+// (ten sam identyfikator sesji, gracz połączony, ten sam authid). W przeciwnym razie 0.
+GetSessionSlot(const data[])
+{
+    new id = get_user_index(data[0]);
+    if (id < 1)
+        return 0;
+
+    new authid[40];
+    get_user_authid(id, authid, charsmax(authid));
+    if (!COD_SessionIsCurrent(g_iSession[id], data[1], is_user_connected(id),
+        COD_SameAuthId(authid, g_sSessionAuth[id])))
+        return 0;
+
+    return id;
+}
+
 LoadPlayerProfile(id)
 {
     if (!g_bSqlReady || g_bProfileLoading[id] || g_bProfileLoaded[id] || !is_user_connected(id))
         return;
 
-    new authid[40], nickname[64], safeAuth[96], safeName[128], query[512], data[1];
-    get_user_authid(id, authid, charsmax(authid));
-    if (!COD_IsPersistentSteamId(authid))
+    EnsureSession(id);
+
+    new nickname[64], safeAuth[96], safeName[128], query[512], data[2];
+    if (!COD_IsPersistentSteamId(g_sSessionAuth[id]))
         return;
 
     get_user_name(id, nickname, charsmax(nickname));
-    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), authid);
+    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), g_sSessionAuth[id]);
     SQL_QuoteString(Empty_Handle, safeName, charsmax(safeName), nickname);
     formatex(query, charsmax(query),
         "INSERT INTO cod_players (steamid, nickname, first_seen, last_seen) VALUES ('%s', '%s', UTC_TIMESTAMP(), UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE nickname = VALUES(nickname), last_seen = UTC_TIMESTAMP()",
         safeAuth, safeName);
 
     data[0] = get_user_userid(id);
+    data[1] = g_iSession[id];
     g_bProfileLoading[id] = true;
     SQL_ThreadQuery(g_hSqlTuple, "OnPlayerEnsured", query, data, sizeof data);
 }
 
 public OnPlayerEnsured(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
 {
-    new id = get_user_index(data[0]);
+    new id = GetSessionSlot(data);
     if (id < 1)
         return;
 
@@ -158,19 +193,19 @@ public OnPlayerEnsured(failState, Handle:query, error[], errorCode, data[], data
         return;
     }
 
-    new authid[40], safeAuth[96], sql[512], callbackData[1];
-    get_user_authid(id, authid, charsmax(authid));
-    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), authid);
+    new safeAuth[96], sql[512], callbackData[2];
+    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), g_sSessionAuth[id]);
     formatex(sql, charsmax(sql),
         "INSERT IGNORE INTO cod_player_wallets (player_id) SELECT player_id FROM cod_players WHERE steamid = '%s'",
         safeAuth);
-    callbackData[0] = get_user_userid(id);
+    callbackData[0] = data[0];
+    callbackData[1] = data[1];
     SQL_ThreadQuery(g_hSqlTuple, "OnWalletEnsured", sql, callbackData, sizeof callbackData);
 }
 
 public OnWalletEnsured(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
 {
-    new id = get_user_index(data[0]);
+    new id = GetSessionSlot(data);
     if (id < 1)
         return;
 
@@ -181,19 +216,19 @@ public OnWalletEnsured(failState, Handle:query, error[], errorCode, data[], data
         return;
     }
 
-    new authid[40], safeAuth[96], sql[512], callbackData[1];
-    get_user_authid(id, authid, charsmax(authid));
-    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), authid);
+    new safeAuth[96], sql[512], callbackData[2];
+    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), g_sSessionAuth[id]);
     formatex(sql, charsmax(sql),
         "SELECT p.player_id, w.aura FROM cod_players p INNER JOIN cod_player_wallets w ON w.player_id = p.player_id WHERE p.steamid = '%s' LIMIT 1",
         safeAuth);
-    callbackData[0] = get_user_userid(id);
+    callbackData[0] = data[0];
+    callbackData[1] = data[1];
     SQL_ThreadQuery(g_hSqlTuple, "OnProfileLoaded", sql, callbackData, sizeof callbackData);
 }
 
 public OnProfileLoaded(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
 {
-    new id = get_user_index(data[0]);
+    new id = GetSessionSlot(data);
     if (id < 1)
         return;
 
@@ -236,14 +271,22 @@ public Event_DeathMsg()
 
 public OnAuraTransaction(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
 {
-    new id = get_user_index(data[0]);
+    new id = GetSessionSlot(data);
     if (failState != TQUERY_SUCCESS)
     {
         log_amx("[COD MOD][AURA] Transakcja nieudana (kod %d): %s", errorCode, error);
         return;
     }
 
-    if (id < 1 || !g_bProfileLoaded[id])
+    // Saldo w bazie dotyczy player_id zapisanego przy kolejkowaniu, a nie gracza obecnego w slocie.
+    // Dla nieaktualnej sesji pamięć slotu nie jest zmieniana.
+    if (id < 1)
+    {
+        log_amx("[COD MOD][AURA] Wynik transakcji dla zakonczonej sesji: pamiec slotu nie zmieniona.");
+        return;
+    }
+
+    if (!g_bProfileLoaded[id])
         return;
 
     new status[16];
@@ -288,7 +331,7 @@ public Native_AddAura(plugin, params)
 
 QueueAuraTransaction(id, amount, const reason[])
 {
-    new safeReason[128], operationId[64], sql[512], data[1];
+    new safeReason[128], operationId[64], sql[512], data[2];
 
     if (!g_bProfileLoaded[id] || amount == 0)
         return 0;
@@ -301,6 +344,7 @@ QueueAuraTransaction(id, amount, const reason[])
         operationId, g_iPlayerId[id], amount, safeReason);
 
     data[0] = get_user_userid(id);
+    data[1] = g_iSession[id];
     SQL_ThreadQuery(g_hSqlTuple, "OnAuraTransaction", sql, data, sizeof data);
     return 1;
 }
@@ -311,4 +355,7 @@ ResetPlayerData(id)
     g_bProfileLoaded[id] = false;
     g_iPlayerId[id] = 0;
     g_iAura[id] = 0;
+    // Koniec sesji: callbacki z tą sesją przestają być ważne.
+    g_iSession[id] = 0;
+    g_sSessionAuth[id][0] = 0;
 }
