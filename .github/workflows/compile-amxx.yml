@@ -67,6 +67,8 @@ jobs:
 
       - name: Check class bonuses against configs
         run: python3 tests/check_class_bonuses.py
+      - name: Check TDM respawn lifecycle
+        run: python3 tests/check_tdm_core.py
 
       - name: Compile test sources
         shell: bash

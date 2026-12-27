@@ -20,8 +20,7 @@
 new g_iExtraJumps[MAX_PLAYERS + 1];
 new g_iJumpsUsed[MAX_PLAYERS + 1];
 
-// Stan rundy i mapy: odradzanie jest dozwolone tylko w trakcie rundy.
-new bool:g_bRoundEnded;
+// TDM: respawn trwa przez całą mapę, niezależnie od zdarzeń końca rundy.
 new bool:g_bMapEnding;
 new g_pRoundInfinite;
 
@@ -37,9 +36,6 @@ public plugin_init()
     RegisterHam(Ham_Spawn, "player", "OnPlayerSpawn", 1);
     RegisterHam(Ham_Killed, "player", "OnPlayerKilled", 1);
     register_forward(FM_PlayerPreThink, "OnPlayerPreThink");
-
-    register_logevent("OnRoundEnd", 2, "1=Round_End");
-    register_logevent("OnRoundStart", 2, "1=Round_Start");
 
     // ReGameDLL_CS: TDM nie może kończyć rundy po czasie, bombie, hostach ani wybiciu drużyny.
     // Wartość 1 blokuje wszystkie warunki końca rundy. Wymagany ReGameDLL_CS.
@@ -96,28 +92,11 @@ public client_disconnected(id)
     log_amx("[COD MOD] Gracz opuscil serwer: %s (slot %d).", player_name, id);
 }
 
-// Odradzanie jest dozwolone tylko w trakcie rundy i przed zmianą mapy.
+// W TDM cykl rundy gry bazowej nie steruje respawnem. Jedynym blokującym stanem
+// jest rozpoczęcie wyłączania pluginu przy zmianie mapy.
 bool:CanRespawnNow()
 {
-    return !g_bRoundEnded && !g_bMapEnding;
-}
-
-public OnRoundEnd()
-{
-    g_bRoundEnded = true;
-
-    // Anuluj odrodzenia zaplanowane przed końcem rundy.
-    new players[MAX_PLAYERS], count, i;
-    get_players(players, count, "h");
-    for (i = 0; i < count; i++)
-    {
-        remove_task(TASK_RESPAWN + players[i]);
-    }
-}
-
-public OnRoundStart()
-{
-    g_bRoundEnded = false;
+    return !g_bMapEnding;
 }
 
 // Przydział do drużyny TDM: mniej liczna drużyna dostaje nowego gracza.
@@ -126,13 +105,6 @@ public TaskAutoJoin(taskId)
     new id = taskId - TASK_JOIN;
     if (!is_user_connected(id) || g_bMapEnding)
     {
-        return;
-    }
-
-    // Między rundami nie przydzielamy drużyny od razu, tylko ponawiamy próbę po chwili.
-    if (g_bRoundEnded)
-    {
-        set_task(1.0, "TaskAutoJoin", taskId);
         return;
     }
 
