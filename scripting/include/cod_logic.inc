@@ -14,6 +14,14 @@
 #define COD_FL_ONGROUND (1 << 9)
 #define COD_JUMP_VELOCITY 268.3
 #define COD_DMG_BULLET (1 << 1)
+#define COD_HITGROUP_HEAD 1         // HIT_HEAD z amxconst.inc
+
+// Bonus headshota działa tylko dla broni palnej: nóż też wywołuje TraceAttack z DMG_BULLET,
+// ale trafienie nożem w głowę nie jest headshotem w rozumieniu bonusu.
+stock bool:COD_HeadshotBonusApplies(hitgroup, bool:knife)
+{
+    return hitgroup == COD_HITGROUP_HEAD && !knife;
+}
 
 // Obrażenia pociskowe przychodzą przez TraceAttack (per trafienie, także dla śrutu).
 stock bool:COD_IsBulletDamage(damagebits)

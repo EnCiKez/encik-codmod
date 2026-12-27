@@ -37,7 +37,7 @@ Pola w tej chwili: wdrożone 5 z 17 (`health_pct`, `damage_pct`, `speed_pct`, `h
 | 12 | `aura_kill_pct` | FANUM TAX | 15 | Zablokowane: wymaga nagród AURA w grze | brak; projekt w docs/aura-rewards-design.md | po wdrożeniu nagród AURA |
 | 13 | `weapon_damage_pct` | SIGMA MALE | 7 | Wdrożone (poprawione w tej turze) | scripting/cod_classes.sma: OnTraceAttack, CSW_AWP, COD_DamagePctTotal | Test logiki COD_DamagePctTotal; w grze: runtime, AWP i inna broń |
 | 14 | `scope_speed_pct` | SIGMA MALE | 8 | Wymaga decyzji: moment i zakres działania niejasne | brak | propozycja w docs/class-bonus-proposals.md |
-| 15 | `headshot_damage_pct` | RIZZ GOD | 10 | Wdrożone (poprawione w tej turze) | scripting/cod_classes.sma: OnTraceAttack, COD_DamagePctTotal | Test logiki COD_DamagePctTotal; w grze: runtime, trafienie w głowę i w korpus |
+| 15 | `headshot_damage_pct` | RIZZ GOD | 10 | Wdrożone (poprawione w tej turze) | scripting/cod_classes.sma: OnTraceAttack, COD_DamagePctTotal | Test logiki COD_DamagePctTotal i COD_HeadshotBonusApplies (wykonywany w CI); w grze: runtime, trafienie w głowę, w korpus i nożem |
 | 16 | `recoil_pct` | RIZZ GOD | 8 | Wymaga decyzji: mechanika odrzutu niejasna | brak | propozycja w docs/class-bonus-proposals.md |
 | 17 | `health_pct` | OHIO FINAL BOSS | 20 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
 | 18 | `speed_pct` | OHIO FINAL BOSS | -4 | Wdrożone | scripting/cod_classes.sma: OnResetMaxSpeed (COD_ComputeMaxSpeed) | Test logiki prędkości bez kumulacji; w grze: runtime |
@@ -56,7 +56,7 @@ Pola w tej chwili: wdrożone 5 z 17 (`health_pct`, `damage_pct`, `speed_pct`, `h
 | 31 | `speed_pct` | SIX SEVEN | 3 | Wdrożone | scripting/cod_classes.sma: OnResetMaxSpeed (COD_ComputeMaxSpeed) | Test logiki prędkości bez kumulacji; w grze: runtime |
 | 32 | `damage_pct` | GOAT | 12 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 33 | `health_pct` | GOAT | 12 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
-| 34 | `headshot_damage_pct` | GOAT | 8 | Wdrożone (poprawione w tej turze) | scripting/cod_classes.sma: OnTraceAttack, COD_DamagePctTotal | Test logiki COD_DamagePctTotal; w grze: runtime, trafienie w głowę i w korpus |
+| 34 | `headshot_damage_pct` | GOAT | 8 | Wdrożone (poprawione w tej turze) | scripting/cod_classes.sma: OnTraceAttack, COD_DamagePctTotal | Test logiki COD_DamagePctTotal i COD_HeadshotBonusApplies (wykonywany w CI); w grze: runtime, trafienie w głowę, w korpus i nożem |
 
 Legenda statusu:
 - **Wdrożone** — jest kod i test logiki. Efekt w grze nie został jeszcze sprawdzony na serwerze CS 1.6; test runtime jest opisany w `tests/README.md`.
@@ -76,7 +76,7 @@ Legenda statusu:
 - `health_pct`: HP = 100 + 100 · procent / 100, stosowane przy odrodzeniu.
 - `damage_pct`: obrażenia zwiększone o procent; pociski w `OnTraceAttack`, reszta w `OnTakeDamage`.
 - `speed_pct`: maksymalna prędkość po resecie silnika; bonus nie kumuluje się (`COD_ComputeMaxSpeed`).
-- `headshot_damage_pct`: obrażenia zwiększone tylko przy trafieniu w głowę (hitgroup HEAD).
+- `headshot_damage_pct`: obrażenia zwiększone tylko przy trafieniu w głowę (hitgroup HEAD) bronią palną. Nóż nie dostaje tego bonusu (`COD_HeadshotBonusApplies`).
 - `weapon_damage_pct`: obrażenia zwiększone tylko przy AWP (`CSW_AWP`).
 - Double Jump: cecha bazowa każdej klasy, nie wpis w JSON.
 

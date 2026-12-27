@@ -10,6 +10,7 @@ new g_iPassed = 0;
 // Nazwa testu służy do czytelności w kodzie; kompilator nie przekazuje jej do logu.
 Check(bool:condition, const name[])
 {
+    #pragma unused name
     assert condition;
     g_iPassed++;
 }
@@ -40,6 +41,11 @@ main()
     Check(COD_IsBulletDamage(COD_DMG_BULLET | (1 << 3)), "Obrazenia: pocisk z dodatkowymi bitami nadal pociskiem");
     Check(!COD_IsBulletDamage(0), "Obrazenia: brak bitow nie jest pociskiem");
     Check(!COD_IsBulletDamage(1 << 2), "Obrazenia: inny typ obrazen nie jest pociskiem");
+
+    // Headshot: tylko trafienie w głowę bronią palną (nóż nie dostaje bonusu headshota).
+    Check(COD_HeadshotBonusApplies(COD_HITGROUP_HEAD, false), "Headshot: trafienie w glowe z bronia palna");
+    Check(!COD_HeadshotBonusApplies(COD_HITGROUP_HEAD, true), "Headshot: trafienie w glowe nozem nie liczy sie");
+    Check(!COD_HeadshotBonusApplies(2, false), "Headshot: trafienie w korpus nie liczy sie");
 
     // Prędkość: pierwsze ustawienie po świeżym resecie silnika.
     new Float:base = 0.0;
@@ -75,5 +81,5 @@ main()
     Check(COD_CanExtraJump(1, 2, 0, COD_IN_JUMP, 0), "Triple Jump: trzeci skok w powietrzu dozwolony");
 
     // Sentinel: liczba wykonanych asercji musi zgadzać się z liczbą testów.
-    assert g_iPassed == 28;
+    assert g_iPassed == 31;
 }

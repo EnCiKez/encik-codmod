@@ -6,14 +6,14 @@ on:
     paths:
       - "scripting/**"
       - "data/migrations/**"
-      - "tests/sql/**"
+      - "tests/**"
       - ".github/workflows/compile-amxx.yml"
   pull_request:
     branches: [main, integration/codmod-dev]
     paths:
       - "scripting/**"
       - "data/migrations/**"
-      - "tests/sql/**"
+      - "tests/**"
       - ".github/workflows/compile-amxx.yml"
   workflow_dispatch:
 
@@ -154,3 +154,32 @@ jobs:
           fi
           RESULT="$(mysql --protocol=tcp -N -h 127.0.0.1 -uroot codmod -e "SELECT CONCAT(aura, '|', (SELECT COUNT(*) FROM cod_aura_transactions)) FROM cod_player_wallets")"
           test "${RESULT}" = "60|2"
+
+  # Wykonuje asercje testów logiki (nie tylko je kompiluje) na runtime AMX zbudowanym
+  # z przypiętego źródła compuphase/Pawn. Nie wymaga serwera CS 1.6.
+  logic-tests:
+    runs-on: ubuntu-latest
+    env:
+      PAWN_REF: db97293fa949d7627272a1c8d7a9470818bdbe91
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pobierz przypięte źródła Pawn
+        run: |
+          set -euo pipefail
+          git clone https://github.com/compuphase/Pawn "${RUNNER_TEMP}/pawn"
+          git -C "${RUNNER_TEMP}/pawn" checkout "${PAWN_REF}"
+
+      - name: Zbuduj kompilator pawncc
+        run: |
+          set -euo pipefail
+          cmake -S "${RUNNER_TEMP}/pawn" -B "${RUNNER_TEMP}/pawn-build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "${RUNNER_TEMP}/pawn-build" --target pawncc -j2
+          test -x "${RUNNER_TEMP}/pawn-build/pawncc"
+
+      - name: Skompiluj i wykonaj testy logiki
+        env:
+          PAWNCC: ${{ runner.temp }}/pawn-build/pawncc
+          PAWN_SRC: ${{ runner.temp }}/pawn
+        run: ./tests/run_logic_tests.sh

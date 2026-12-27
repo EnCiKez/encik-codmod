@@ -33,10 +33,13 @@ Każdy podsystem musi przejść powtarzalne testy, zanim zostanie włączony na 
 
 ### Uruchamiane automatycznie
 - `python3 tests/check_class_bonuses.py` sprawdza, czy tabele bonusów w `cod_classes.sma` zgadzają się z `configs/classes.json`, a każdy bonus jest jawnie oznaczony jako wdrożony albo niewdrożony.
-- `tests/logic/test_cod_logic.sma` kompiluje się w CI. Testuje HP, obrażenia, prędkość bez kumulacji i Double/Triple Jump na czystej logice z `scripting/include/cod_logic.inc`.
+- `tests/logic/test_cod_logic.sma` jest kompilowany `-d2` (asercje są usuwane przy niższym poziomie) i **wykonywany** w jobie `logic-tests` w CI przez `tests/run_logic_tests.sh`. Runtime AMX jest budowany z przypiętego commita compuphase/Pawn (`db97293`), a wykonawca to `tests/runner/cod_test_runner.c`. Test kończy się kodem 1 przy pierwszej niespełnionej asercji. Test HP, obrażeń (w tym headshot i AWP), prędkości bez kumulacji, rozróżnienia pocisków, wykluczenia noża z headshota i Double/Triple Jump.
+- Uruchomienie lokalne: `PAWNCC=/ścieżka/pawncc PAWN_SRC=/ścieżka/Pawn ./tests/run_logic_tests.sh`.
+- Kompilacja pluginów AMXX (`scripting/`) i testów kompilatorem AMX Mod X 1.10 odbywa się w jobie `compile`.
+- Testy migracji SQL na MariaDB 10.11 działają w jobie `test-database`.
 
 ### Uruchamiane ręcznie (wymagany serwer testowy)
-Testy logiki można też uruchomić lokalnie kompilatorem Pawn i wykonawcą AMX z repozytorium Pawn, ale sam wynik kompilacji CI nie zastępuje wykonania.
+Testy logiki wykonują się już automatycznie w CI (patrz wyżej). Testy runtime poniżej wymagają serwera CS 1.6 i nie są uruchamiane w CI.
 
 ### Scenariusz na serwerze testowym (`tests/runtime/cod_selftest.sma`)
 1. Załaduj `cod_core.amxx` przed `cod_classes.amxx` (zależność natywów).

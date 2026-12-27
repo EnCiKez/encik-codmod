@@ -13,7 +13,6 @@
 #define MAX_PLAYERS 32
 #define CLASS_COUNT 17
 #define PREMIUM_GOAT 16
-#define COD_HITGROUP_HEAD 1
 
 // Dane z configs/classes.json (16 klas startowych) oraz premium GOAT (indeks 16).
 // Wdrożone są bonusy: health_pct, damage_pct, speed_pct, headshot_damage_pct, weapon_damage_pct.
@@ -217,8 +216,10 @@ public OnTraceAttack(victim, attacker, Float:damage, Float:direction[3], trace, 
     }
 
     new classId = g_iActiveClass[attacker];
-    new bool:headshot = (get_tr2(trace, TR_iHitgroup) == COD_HITGROUP_HEAD);
-    new bool:awp = (get_user_weapon(attacker) == CSW_AWP);
+    new weapon = get_user_weapon(attacker);
+    new bool:knife = (weapon == CSW_KNIFE);
+    new bool:headshot = COD_HeadshotBonusApplies(get_tr2(trace, TR_iHitgroup), knife);
+    new bool:awp = (weapon == CSW_AWP);
 
     new pct = COD_DamagePctTotal(
         g_iClassDamagePct[classId],
