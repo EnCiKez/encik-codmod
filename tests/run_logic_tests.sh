@@ -17,7 +17,7 @@ BUILD="${RUNNER_TEMP:-/tmp}/cod-logic-tests"
 rm -rf "$BUILD"
 mkdir -p "$BUILD"
 
-gcc -O1 -Wall -Wno-parentheses -Wno-unused-result -o "$BUILD/cod_test_runner" \
+gcc -std=gnu17 -O1 -Wall -Wno-parentheses -Wno-unused-result -o "$BUILD/cod_test_runner" \
     "$ROOT/tests/runner/cod_test_runner.c" \
     "$PAWN_SRC/amx/amx.c" "$PAWN_SRC/amx/amxcore.c" \
     "$PAWN_SRC/amx/amxaux.c" "$PAWN_SRC/amx/amxfloat.c" \
