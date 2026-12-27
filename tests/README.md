@@ -29,4 +29,22 @@ Każdy podsystem musi przejść powtarzalne testy, zanim zostanie włączony na 
 - Uprawnienia VIP i wyposażenie po odrodzeniu.
 - Kontrola uprawnień właściciela i zapis działań w dzienniku.
 
+## Etap A: klasy, Double Jump, HP, obrażenia, prędkość
+
+### Uruchamiane automatycznie
+- `python3 tests/check_class_bonuses.py` sprawdza, czy tabele bonusów w `cod_classes.sma` zgadzają się z `configs/classes.json`, a każdy bonus jest jawnie oznaczony jako wdrożony albo niewdrożony.
+- `tests/logic/test_cod_logic.sma` kompiluje się w CI. Testuje HP, obrażenia, prędkość bez kumulacji i Double/Triple Jump na czystej logice z `scripting/include/cod_logic.inc`.
+
+### Uruchamiane ręcznie (wymagany serwer testowy)
+Testy logiki można też uruchomić lokalnie kompilatorem Pawn i wykonawcą AMX z repozytorium Pawn, ale sam wynik kompilacji CI nie zastępuje wykonania.
+
+### Scenariusz na serwerze testowym (`tests/runtime/cod_selftest.sma`)
+1. Załaduj `cod_core.amxx` przed `cod_classes.amxx` (zależność natywów).
+2. Wejdź na serwer jako administrator z uprawnieniem RCON i wpisz `cod_selftest`.
+3. W logu AMXX szukaj linii `[COD TEST]`. Każdy test ma wynik PASS albo FAIL.
+4. Ręcznie sprawdź Double Jump: w powietrzu jeden dodatkowy skok, przytrzymanie spacji nie daje wielu skoków, po dotknięciu ziemi licznik się zeruje.
+5. Ręcznie sprawdź obrażenia: klasa z `damage_pct` zadaje więcej obrażeń niż bez bonusu w tym samym strzale.
+
+Wyniki zapisuj z wersją AMX Mod X, ReHLDS, ReGameDLL i datą testu. Test nie jest zaliczony, dopóki nie został uruchomiony na serwerze.
+
 Przy każdym teście zapisujemy środowisko oraz dokładne wersje zależności. Nie oznaczamy testu jako zaliczonego, dopóki faktycznie nie zostanie uruchomiony.

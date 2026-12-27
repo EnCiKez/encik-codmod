@@ -1,52 +1,128 @@
 #include <amxmodx>
 #include <fun>
+#include <fakemeta>
+#include <hamsandwich>
+#include <cod_core>
+#include <cod_logic>
 
-#define PLUGIN_NAME "COD MOD - Classes MVP"
-#define PLUGIN_VERSION "0.1.0"
+#define PLUGIN_NAME "COD MOD - Classes"
+#define PLUGIN_VERSION "0.2.1"
+#define PLUGIN_AUTHOR "EnCiK"
+
 #define MAX_PLAYERS 32
+#define CLASS_COUNT 17
+#define PREMIUM_GOAT 16
 
-new const g_szClassNames[][] = {
-    "RIZZLER",
-    "SIGMA",
-    "SIX SEVEN"
+// Dane z configs/classes.json (16 klas startowych) oraz premium GOAT (indeks 16).
+// Wdrożone są tylko bonusy: health_pct, damage_pct, speed_pct.
+// Pozostałe bonusy z JSON nie są jeszcze obsługiwane (patrz docs/classes-and-perks.md).
+new const g_szClassNames[CLASS_COUNT][] = {
+    "RIZZLER", "SKIBIDI", "SIGMA", "NPC", "GYATT", "GOOFY", "FANUM TAX", "SIGMA MALE",
+    "RIZZ GOD", "OHIO FINAL BOSS", "GIGACHAD", "DELULU", "MEWING", "YAPPER", "BRO IS COOKED",
+    "SIX SEVEN", "GOAT"
 };
-new const g_iClassHealth[] = { 125, 110, 100 };
 
+new const g_szClassWeapons[CLASS_COUNT][] = {
+    "weapon_deagle", "weapon_mp5navy", "weapon_ak47", "weapon_m4a1", "weapon_xm1014",
+    "weapon_aug", "weapon_famas", "weapon_awp", "weapon_scout", "weapon_m249",
+    "weapon_m3", "weapon_galil", "weapon_fiveseven", "weapon_p90", "weapon_g3sg1",
+    "weapon_m4a1", ""
+};
+
+new const g_iClassHealthPct[CLASS_COUNT] = {
+    0, 0, 0, 12, 0, 0, 0, 0, 0, 20, 10, 0, 0, 0, 0, 7, 12
+};
+
+new const g_iClassDamagePct[CLASS_COUNT] = {
+    8, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 4, 0, 3, 4, 12
+};
+
+new const g_iClassSpeedPct[CLASS_COUNT] = {
+    0, 7, 0, 0, 3, 0, 0, 0, 0, -4, 0, 0, 0, 0, 0, 3, 0
+};
+
+// Klasa wybrana w menu (zmiana dopiero po respawnie) i klasa aktywna (stosowana w grze).
 new g_iSelectedClass[MAX_PLAYERS + 1];
+new g_iActiveClass[MAX_PLAYERS + 1];
+
+// Stan prędkości: ostatnio ustawiona wartość i zapamiętana baza, żeby bonus się nie kumulował.
+new Float:g_flSpeedApplied[MAX_PLAYERS + 1];
+new Float:g_flSpeedBase[MAX_PLAYERS + 1];
+
+public plugin_natives()
+{
+    register_native("cod_get_selected_class", "NativeGetSelectedClass");
+    register_native("cod_get_active_class", "NativeGetActiveClass");
+    register_native("cod_set_selected_class", "NativeSetSelectedClass");
+}
 
 public plugin_init()
 {
-    register_plugin(PLUGIN_NAME, PLUGIN_VERSION, "EnCiK");
+    register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
+
     register_clcmd("say /class", "CmdClassMenu");
     register_clcmd("say_team /class", "CmdClassMenu");
-    register_event("ResetHUD", "Event_ResetHUD", "be");
+
+    RegisterHam(Ham_Spawn, "player", "OnPlayerSpawn", 1);
+    RegisterHam(Ham_TakeDamage, "player", "OnTakeDamage");
+    RegisterHam(Ham_CS_Player_ResetMaxSpeed, "player", "OnResetMaxSpeed", 1);
 }
 
 public client_putinserver(id)
 {
     g_iSelectedClass[id] = 0;
+    g_iActiveClass[id] = 0;
+    g_flSpeedApplied[id] = 0.0;
+    g_flSpeedBase[id] = 0.0;
 }
 
 public client_disconnected(id)
 {
-    remove_task(id);
     g_iSelectedClass[id] = 0;
+    g_iActiveClass[id] = 0;
+    g_flSpeedApplied[id] = 0.0;
+    g_flSpeedBase[id] = 0.0;
+}
+
+// Zwraca 1, jeśli klasa została wybrana. GOAT nie jest jeszcze dostępny do wyboru.
+bool:SetSelectedClass(id, classId)
+{
+    if (classId < 0 || classId >= PREMIUM_GOAT)
+    {
+        return false;
+    }
+
+    g_iSelectedClass[id] = classId;
+    return true;
 }
 
 public CmdClassMenu(id)
 {
     if (!is_user_connected(id))
+    {
         return PLUGIN_HANDLED;
+    }
 
     new menu = menu_create("\yCOD MOD \w| Wybierz klase", "HandleClassMenu");
     new item[4], label[96];
 
-    for (new i = 0; i < sizeof g_szClassNames; i++)
+    for (new i = 0; i < CLASS_COUNT; i++)
     {
         num_to_str(i, item, charsmax(item));
-        formatex(label, charsmax(label), "%s \d(HP: %d)%s",
-            g_szClassNames[i], g_iClassHealth[i],
-            g_iSelectedClass[id] == i ? " \y[WYBRANA]" : "");
+
+        if (i == PREMIUM_GOAT)
+        {
+            formatex(label, charsmax(label), "%s \d(premium - wkrotce)", g_szClassNames[i]);
+        }
+        else
+        {
+            new hp = COD_HealthForPct(g_iClassHealthPct[i]);
+            formatex(label, charsmax(label), "%s \d(HP: %d)%s%s",
+                g_szClassNames[i], hp,
+                g_iSelectedClass[id] == i ? " \y[WYBRANA]" : "",
+                g_iActiveClass[id] == i ? " \w[AKTYWNA]" : "");
+        }
+
         menu_additem(menu, label, item);
     }
 
@@ -67,11 +143,14 @@ public HandleClassMenu(id, menu, item)
     menu_item_getinfo(menu, item, access, info, charsmax(info), _, _, callback);
     new classId = str_to_num(info);
 
-    if (classId >= 0 && classId < sizeof g_szClassNames)
+    if (classId == PREMIUM_GOAT)
     {
-        g_iSelectedClass[id] = classId;
+        client_print(id, print_chat, "^4[COD MOD]^1 Klasa ^3GOAT^1 bedzie dostepna po wdrozeniu zakupow premium.");
+    }
+    else if (SetSelectedClass(id, classId))
+    {
         client_print(id, print_chat,
-            "^4[COD MOD]^1 Wybrano klase ^3%s^1. Zmiana zadziala po nastepnym respawnie.",
+            "^4[COD MOD]^1 Wybrano klase ^3%s^1. Zacznie obowiazywac po nastepnym respawnie.",
             g_szClassNames[classId]);
     }
 
@@ -79,24 +158,106 @@ public HandleClassMenu(id, menu, item)
     return PLUGIN_HANDLED;
 }
 
-public Event_ResetHUD(id)
-{
-    if (is_user_alive(id))
-    {
-        remove_task(id);
-        set_task(0.25, "TaskApplyClass", id);
-    }
-}
-
-public TaskApplyClass(id)
+// Klasa wybrana staje się aktywna dopiero tutaj, przy odrodzeniu.
+public OnPlayerSpawn(id)
 {
     if (!is_user_alive(id))
+    {
         return;
+    }
 
-    new classId = g_iSelectedClass[id];
-    if (classId < 0 || classId >= sizeof g_szClassNames)
-        classId = 0;
+    g_iActiveClass[id] = g_iSelectedClass[id];
+    new classId = g_iActiveClass[id];
 
-    set_user_health(id, g_iClassHealth[classId]);
+    // Nowe odrodzenie zaczyna prędkość od świeżej bazy silnika.
+    g_flSpeedApplied[id] = 0.0;
+    g_flSpeedBase[id] = 0.0;
+
+    strip_user_weapons(id);
+    give_item(id, "weapon_knife");
+
+    if (g_szClassWeapons[classId][0] != EOS)
+    {
+        give_item(id, g_szClassWeapons[classId]);
+    }
+
+    set_user_health(id, COD_HealthForPct(g_iClassHealthPct[classId]));
+
+    // Double Jump jest cechą każdej klasy.
+    cod_set_extra_jumps(id, 1);
+
     client_print(id, print_center, "Klasa: %s", g_szClassNames[classId]);
+}
+
+public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
+{
+    if (attacker < 1 || attacker > MAX_PLAYERS || attacker == victim || !is_user_alive(attacker))
+    {
+        return HAM_IGNORED;
+    }
+
+    new pct = g_iClassDamagePct[g_iActiveClass[attacker]];
+    if (pct == 0)
+    {
+        return HAM_IGNORED;
+    }
+
+    SetHamParamFloat(4, COD_ScaleDamage(damage, pct));
+    return HAM_IGNORED;
+}
+
+public OnResetMaxSpeed(id)
+{
+    if (!is_user_alive(id))
+    {
+        return HAM_IGNORED;
+    }
+
+    new pct = g_iClassSpeedPct[g_iActiveClass[id]];
+    if (pct == 0)
+    {
+        return HAM_IGNORED;
+    }
+
+    new Float:current = get_user_maxspeed(id);
+    new Float:result = COD_ComputeMaxSpeed(current, g_flSpeedApplied[id], g_flSpeedBase[id], pct);
+
+    set_user_maxspeed(id, result);
+    g_flSpeedApplied[id] = result;
+    return HAM_IGNORED;
+}
+
+public NativeGetSelectedClass(pluginId, numParams)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS)
+    {
+        return -1;
+    }
+
+    return g_iSelectedClass[id];
+}
+
+public NativeGetActiveClass(pluginId, numParams)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS)
+    {
+        return -1;
+    }
+
+    return g_iActiveClass[id];
+}
+
+public NativeSetSelectedClass(pluginId, numParams)
+{
+    new id = get_param(1);
+    new classId = get_param(2);
+
+    if (id < 1 || id > MAX_PLAYERS || !is_user_connected(id))
+    {
+        return 0;
+    }
+
+    return SetSelectedClass(id, classId) ? 1 : 0;
 }

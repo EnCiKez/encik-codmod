@@ -66,12 +66,35 @@ jobs:
             echo "::group::Kompilacja ${source}"
             (
               cd "${COMPILER_DIR}"
-              ./amxxpc "${GITHUB_WORKSPACE}/${source}" -i"${INCLUDE}" -o"${GITHUB_WORKSPACE}/build/${name}.amxx"
+              ./amxxpc "${GITHUB_WORKSPACE}/${source}" -i"${INCLUDE}" -i"${GITHUB_WORKSPACE}/scripting/include" -o"${GITHUB_WORKSPACE}/build/${name}.amxx"
             )
             test -s "build/${name}.amxx"
             echo "::endgroup::"
           done
           test -n "$(find build -maxdepth 1 -name '*.amxx' -print -quit)"
+
+      - name: Check class bonuses against configs
+        run: python3 tests/check_class_bonuses.py
+
+      - name: Compile test sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMPILER_DIR="/tmp/amxx/addons/amxmodx/scripting"
+          INCLUDE="${COMPILER_DIR}/include"
+          export LD_LIBRARY_PATH="${COMPILER_DIR}:${LD_LIBRARY_PATH:-}"
+          mkdir -p build-tests
+          for source in tests/logic/*.sma tests/runtime/*.sma; do
+            [ -f "${source}" ] || continue
+            name="$(basename "${source}" .sma)"
+            echo "::group::Kompilacja testu ${source}"
+            (
+              cd "${COMPILER_DIR}"
+              ./amxxpc "${GITHUB_WORKSPACE}/${source}" -i"${INCLUDE}" -i"${GITHUB_WORKSPACE}/scripting/include" -o"${GITHUB_WORKSPACE}/build-tests/${name}.amxx"
+            )
+            test -s "build-tests/${name}.amxx"
+            echo "::endgroup::"
+          done
 
       - name: Upload compiled plugins
         uses: actions/upload-artifact@v4
