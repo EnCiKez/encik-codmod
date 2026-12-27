@@ -25,6 +25,7 @@ public plugin_natives()
 public plugin_init()
 {
     register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
+    register_event("DeathMsg", "Event_DeathMsg", "a");
     g_pSqlHost = register_cvar("cod_sql_host", "");
     g_pSqlUser = register_cvar("cod_sql_user", "");
     g_pSqlPassword = register_cvar("cod_sql_password", "");
@@ -211,6 +212,19 @@ public OnProfileLoaded(failState, Handle:query, error[], errorCode, data[], data
         id, g_iPlayerId[id], g_iAura[id]);
 }
 
+public Event_DeathMsg()
+{
+    new killer = read_data(1);
+    new victim = read_data(2);
+    new headshot = read_data(3);
+
+    if (killer < 1 || killer > MAX_PLAYERS || killer == victim
+        || !is_user_connected(killer) || !g_bProfileLoaded[killer])
+        return;
+
+    QueueAuraTransaction(killer, headshot ? 2 : 1, headshot ? "headshot" : "kill");
+}
+
 public OnAuraTransaction(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
 {
     new id = get_user_index(data[0]);
@@ -254,12 +268,22 @@ public Native_GetAura(plugin, params)
 public Native_AddAura(plugin, params)
 {
     new id = get_param(1), amount = get_param(2);
-    new reason[64], safeReason[128], operationId[64], sql[512], data[1];
+    new reason[64];
 
     if (id < 1 || id > MAX_PLAYERS || !g_bProfileLoaded[id] || amount == 0)
         return 0;
 
     get_string(3, reason, charsmax(reason));
+    return QueueAuraTransaction(id, amount, reason);
+}
+
+QueueAuraTransaction(id, amount, const reason[])
+{
+    new safeReason[128], operationId[64], sql[512], data[1];
+
+    if (!g_bProfileLoaded[id] || amount == 0)
+        return 0;
+
     SQL_QuoteString(Empty_Handle, safeReason, charsmax(safeReason), reason);
     g_iOperationCounter++;
     formatex(operationId, charsmax(operationId), "cod-%d-%d-%d",
