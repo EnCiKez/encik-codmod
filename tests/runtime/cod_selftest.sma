@@ -79,7 +79,7 @@ public TaskVerifyRespawn(taskId)
     new Float:before = get_user_maxspeed(id);
     for (new i = 0; i < 5; i++)
     {
-        ExecuteHamB(Ham_Player_ResetMaxSpeed, id);
+        ExecuteHamB(Ham_CS_Player_ResetMaxSpeed, id);
     }
     new Float:after = get_user_maxspeed(id);
 

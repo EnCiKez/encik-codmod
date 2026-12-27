@@ -65,7 +65,7 @@ public plugin_init()
 
     RegisterHam(Ham_Spawn, "player", "OnPlayerSpawn", 1);
     RegisterHam(Ham_TakeDamage, "player", "OnTakeDamage");
-    RegisterHam(Ham_Player_ResetMaxSpeed, "player", "OnResetMaxSpeed", 1);
+    RegisterHam(Ham_CS_Player_ResetMaxSpeed, "player", "OnResetMaxSpeed", 1);
 }
 
 public client_putinserver(id)

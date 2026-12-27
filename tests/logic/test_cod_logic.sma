@@ -6,13 +6,10 @@
 
 new g_iPassed = 0;
 
+// Każdy test jest asercją. Niespełniona asercja przerywa wykonanie z błędem.
+// Nazwa testu służy do czytelności w kodzie; kompilator nie przekazuje jej do logu.
 Check(bool:condition, const name[])
 {
-    if (!condition)
-    {
-        printf("FAIL: %s\n", name);
-    }
-
     assert condition;
     g_iPassed++;
 }
@@ -63,5 +60,6 @@ main()
     Check(!COD_CanExtraJump(0, 0, 0, COD_IN_JUMP, 0), "Double Jump: klasa bez dodatkowych skokow");
     Check(COD_CanExtraJump(1, 2, 0, COD_IN_JUMP, 0), "Triple Jump: trzeci skok w powietrzu dozwolony");
 
-    printf("OK: %d testow przeszlo\n", g_iPassed);
+    // Sentinel: liczba wykonanych asercji musi zgadzać się z liczbą testów.
+    assert g_iPassed == 18;
 }
