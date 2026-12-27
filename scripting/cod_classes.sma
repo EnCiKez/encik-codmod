@@ -55,8 +55,6 @@ new const g_iClassWeaponDmgPct[CLASS_COUNT] = {
 new g_iSelectedClass[MAX_PLAYERS + 1];
 new g_iActiveClass[MAX_PLAYERS + 1];
 
-// Trafienie w głowę zapamiętane przez TraceAttack dla atakującego; zużywane w TakeDamage.
-new bool:g_bHeadshotPending[MAX_PLAYERS + 1];
 
 // Stan prędkości: ostatnio ustawiona wartość i zapamiętana baza, żeby bonus się nie kumulował.
 new Float:g_flSpeedApplied[MAX_PLAYERS + 1];
@@ -88,7 +86,6 @@ public client_putinserver(id)
     g_iActiveClass[id] = 0;
     g_flSpeedApplied[id] = 0.0;
     g_flSpeedBase[id] = 0.0;
-    g_bHeadshotPending[id] = false;
 }
 
 public client_disconnected(id)
@@ -97,7 +94,6 @@ public client_disconnected(id)
     g_iActiveClass[id] = 0;
     g_flSpeedApplied[id] = 0.0;
     g_flSpeedBase[id] = 0.0;
-    g_bHeadshotPending[id] = false;
 }
 
 // Zwraca 1, jeśli klasa została wybrana. GOAT nie jest jeszcze dostępny do wyboru.
@@ -205,29 +201,23 @@ public OnPlayerSpawn(id)
     client_print(id, print_center, "Klasa: %s", g_szClassNames[classId]);
 }
 
-// TraceAttack działa przed TakeDamage dla pocisków i zapamiętuje, czy trafiono w głowę.
+// Pociski skalujemy per trafienie w TraceAttack. CS grupuje śrut w ApplyMultiDamage,
+// więc TakeDamage widzi tylko sumę i nie zna trafienia w głowę ani broni dla każdej kulki.
+// Bonusy pociskowe (damage_pct, headshot_damage_pct, weapon_damage_pct) sumują się addytywnie.
 public OnTraceAttack(victim, attacker, Float:damage, Float:direction[3], trace, damagebits)
-{
-    if (attacker >= 1 && attacker <= MAX_PLAYERS)
-    {
-        g_bHeadshotPending[attacker] = (get_tr2(trace, TR_iHitgroup) == COD_HITGROUP_HEAD);
-    }
-
-    return HAM_IGNORED;
-}
-
-public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
 {
     if (attacker < 1 || attacker > MAX_PLAYERS || attacker == victim || !is_user_alive(attacker))
     {
         return HAM_IGNORED;
     }
 
-    // Flaga headshotu dotyczy tylko bieżącego trafienia; zużywamy ją zawsze.
-    new bool:headshot = g_bHeadshotPending[attacker];
-    g_bHeadshotPending[attacker] = false;
+    if (!COD_IsBulletDamage(damagebits))
+    {
+        return HAM_IGNORED;
+    }
 
     new classId = g_iActiveClass[attacker];
+    new bool:headshot = (get_tr2(trace, TR_iHitgroup) == COD_HITGROUP_HEAD);
     new bool:awp = (get_user_weapon(attacker) == CSW_AWP);
 
     new pct = COD_DamagePctTotal(
@@ -238,6 +228,30 @@ public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
         awp
     );
 
+    if (pct == 0)
+    {
+        return HAM_IGNORED;
+    }
+
+    SetHamParamFloat(3, COD_ScaleDamage(damage, pct));
+    return HAM_IGNORED;
+}
+
+// Obrażenia niepociskowe (granat, nóż, upadek) dostają tylko bonus klasowy damage_pct.
+// Pociski już zostały przeskalowane w OnTraceAttack, więc nie skalujemy ich drugi raz.
+public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
+{
+    if (COD_IsBulletDamage(damagebits))
+    {
+        return HAM_IGNORED;
+    }
+
+    if (attacker < 1 || attacker > MAX_PLAYERS || attacker == victim || !is_user_alive(attacker))
+    {
+        return HAM_IGNORED;
+    }
+
+    new pct = g_iClassDamagePct[g_iActiveClass[attacker]];
     if (pct == 0)
     {
         return HAM_IGNORED;

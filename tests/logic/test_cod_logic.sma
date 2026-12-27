@@ -35,6 +35,12 @@ main()
     Check(COD_DamagePctTotal(12, 8, 0, true, false) == 20, "Obrazenia: GOAT damage_pct 12 + headshot 8 = 20");
     Check(COD_FEqual(COD_ScaleDamage(100.0, COD_DamagePctTotal(0, 10, 7, true, true)), 117.0), "Obrazenia: 100 z +17% = 117");
 
+    // Rozróżnienie pocisków od innych obrażeń (granat, nóż, upadek).
+    Check(COD_IsBulletDamage(COD_DMG_BULLET), "Obrazenia: DMG_BULLET rozpoznany jako pocisk");
+    Check(COD_IsBulletDamage(COD_DMG_BULLET | (1 << 3)), "Obrazenia: pocisk z dodatkowymi bitami nadal pociskiem");
+    Check(!COD_IsBulletDamage(0), "Obrazenia: brak bitow nie jest pociskiem");
+    Check(!COD_IsBulletDamage(1 << 2), "Obrazenia: inny typ obrazen nie jest pociskiem");
+
     // Prędkość: pierwsze ustawienie po świeżym resecie silnika.
     new Float:base = 0.0;
     new Float:applied = 0.0;
@@ -69,5 +75,5 @@ main()
     Check(COD_CanExtraJump(1, 2, 0, COD_IN_JUMP, 0), "Triple Jump: trzeci skok w powietrzu dozwolony");
 
     // Sentinel: liczba wykonanych asercji musi zgadzać się z liczbą testów.
-    assert g_iPassed == 24;
+    assert g_iPassed == 28;
 }

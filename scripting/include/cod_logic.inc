@@ -13,6 +13,13 @@
 #define COD_IN_JUMP (1 << 1)
 #define COD_FL_ONGROUND (1 << 9)
 #define COD_JUMP_VELOCITY 268.3
+#define COD_DMG_BULLET (1 << 1)
+
+// Obrażenia pociskowe przychodzą przez TraceAttack (per trafienie, także dla śrutu).
+stock bool:COD_IsBulletDamage(damagebits)
+{
+    return (damagebits & COD_DMG_BULLET) != 0;
+}
 
 // Porównanie liczb zmiennoprzecinkowych z tolerancją.
 stock bool:COD_FEqual(Float:a, Float:b)

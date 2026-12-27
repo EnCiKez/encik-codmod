@@ -2,14 +2,14 @@ name: Compile AMX Mod X plugins
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/codmod-dev]
     paths:
       - "scripting/**"
       - "data/migrations/**"
       - "tests/sql/**"
       - ".github/workflows/compile-amxx.yml"
   pull_request:
-    branches: [main]
+    branches: [main, integration/codmod-dev]
     paths:
       - "scripting/**"
       - "data/migrations/**"
