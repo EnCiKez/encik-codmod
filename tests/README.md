@@ -12,7 +12,7 @@ Każdy podsystem musi przejść powtarzalne testy, zanim zostanie włączony na 
 - Weryfikacja migracji 001: tabele, klucze obce, indeks SteamID i ponowne uruchomienie migracji.
 - Identyfikator w cod_schema_migrations musi być zgodny z nazwą pliku: 001_initial_schema.
 - Ponowne zastosowanie migracji ma nie tworzyć drugiego wpisu dla tego samego schematu.
-- Zmiana mapy nie może zwalniać uchwytu SQLx używanego przez zapytanie ani inicjalizować drugiego połączenia.
+- Zmiana mapy nie może zwalniać uchwytu SQLx używanego przez zapytanie ani inicjalizować drugiego połączenia.\n- Migracja 002 tworzy `cod_aura_transactions` i procedurę `cod_apply_aura_transaction`.\n- Procedura AURA: wpłata, wypłata, ponowienie tego samego `operation_id`, brak środków, nieistniejący portfel i kontrola niezmienności salda po błędzie.\n- Ponowne zastosowanie migracji 002 nie może tworzyć duplikatów ani pozostawić uszkodzonej procedury.\n- Testy migracji i procedury są uruchamiane automatycznie na MariaDB 10.11 w GitHub Actions.
 
 ## Pozostałe obszary testów
 - Ładowanie i wyłączanie pluginu oraz bezpieczna obsługa rozłączenia.

@@ -62,6 +62,8 @@ proc: BEGIN
 
     START TRANSACTION;
 
+    -- Rezerwacja unikalnego identyfikatora operacji. Duplikat oznacza retry,
+    -- a handler zwraca wynik poprzedniej, zatwierdzonej operacji.
     INSERT INTO cod_aura_transactions (operation_id, player_id, amount, balance_after, reason)
     VALUES (p_operation_id, p_player_id, p_delta, 0, p_reason);
 
