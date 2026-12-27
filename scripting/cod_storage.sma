@@ -143,7 +143,7 @@ EnsureSession(id)
 // (ten sam identyfikator sesji, gracz połączony, ten sam authid). W przeciwnym razie 0.
 GetSessionSlot(const data[])
 {
-    new id = get_user_index(data[0]);
+    new id = find_player("k", data[0]);
     if (id < 1)
         return 0;
 
