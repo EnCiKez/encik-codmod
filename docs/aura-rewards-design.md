@@ -9,6 +9,8 @@ Status: projekt techniczny. Bonusy AURA (`aura_kill_pct`, `headshot_aura_pct`, `
 - `QueueAuraTransaction` buduje `operation_id` jako `cod-<player_id>-<systime>-<licznik>`. Licznik jest w pamięci i resetuje się przy restarcie, więc to nie jest klucz idempotentny. Ponowna wysyłka tego samego zdarzenia po błędzie SQL może naliczyć nagrodę drugi raz.
 - Nagroda nie zna klasy gracza, więc bonusy klasowe nie mają gdzie się podpiąć.
 
+**Decyzja do podjęcia (bez zmiany kodu):** kod już dziś przyznaje nagrody 1 i 2 AURA, a te wartości nie są zatwierdzone. Dyrektor nie zatwierdził jeszcze kwot. Do czasu decyzji należy albo wyłączyć naliczanie (np. przełącznikiem domyślnie wyłączonym), albo jawnie zaakceptować te wartości jako tymczasowe. Nie zmieniałem tego w tej turze, bo to zmiana zachowania działającego kodu.
+
 ## Wymagania
 
 1. Nagroda za zabójstwo, za headshota i za asystę.

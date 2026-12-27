@@ -80,6 +80,40 @@ main()
     Check(!COD_CanExtraJump(0, 0, 0, COD_IN_JUMP, 0), "Double Jump: klasa bez dodatkowych skokow");
     Check(COD_CanExtraJump(1, 2, 0, COD_IN_JUMP, 0), "Triple Jump: trzeci skok w powietrzu dozwolony");
 
+    // Przypadki brzegowe: obrażenia.
+    Check(COD_FEqual(COD_ScaleDamage(0.0, 50), 0.0), "Brzeg obrazen: zero pozostaje zero");
+    Check(COD_FEqual(COD_ScaleDamage(1.0, 0), 1.0), "Brzeg obrazen: najmniejsza wartosc bez zmian");
+    Check(COD_FEqual(COD_ScaleDamage(100.0, -4), 96.0), "Brzeg obrazen: ujemny procent zmniejsza");
+    Check(COD_DamagePctTotal(0, 0, 0, true, true) == 0, "Brzeg obrazen: brak bonusow daje 0");
+    Check(COD_DamagePctTotal(12, 8, 0, false, true) == 12, "Brzeg obrazen: AWP z zerowym bonusem broni nie zmienia wyniku");
+
+    // Przypadki brzegowe: HP.
+    Check(COD_HealthForPct(100) == 200, "Brzeg HP: +100% podwaja HP");
+    Check(COD_HealthForPct(0) == COD_BASE_HEALTH, "Brzeg HP: 0% to bazowe HP");
+
+    // Przypadki brzegowe: prędkość.
+    new Float:edgeBase = 0.0;
+    Check(COD_FEqual(COD_ComputeMaxSpeed(0.0, 0.0, edgeBase, 7), 0.0), "Brzeg predkosc: zerowa baza daje zero");
+    new Float:edgeApplied = COD_ComputeMaxSpeed(250.0, 0.0, edgeBase, -4);
+    for (new i = 0; i < 10; i++)
+    {
+        edgeApplied = COD_ComputeMaxSpeed(edgeApplied, edgeApplied, edgeBase, -4);
+    }
+    Check(COD_FEqual(edgeApplied, 240.0), "Brzeg predkosc: ujemny bonus stabilny po wielu wywolaniach");
+    new Float:engineReset = COD_ComputeMaxSpeed(300.0, 267.5, edgeBase, 7);
+    Check(COD_FEqual(engineReset, 321.0), "Brzeg predkosc: silnik zmienil wartosc, nowa baza 300 +7%");
+
+    // Przypadki brzegowe: skoki.
+    Check(!COD_CanExtraJump(2, 2, 0, COD_IN_JUMP, 0), "Brzeg skoki: wyczerpany Triple Jump odrzucony");
+    Check(!COD_CanExtraJump(0, 2, 0, 0, 0), "Brzeg skoki: brak wcisnietego przycisku nie daje skoku");
+    Check(!COD_CanExtraJump(0, 2, COD_FL_ONGROUND, 0, 0), "Brzeg skoki: na ziemi bez przycisku nie daje skoku");
+    Check(COD_CanExtraJump(1, 2, 0, COD_IN_JUMP, 0), "Brzeg skoki: drugi dodatkowy skok Triple Jump");
+
+    // Porównania zmiennoprzecinkowe.
+    Check(COD_FEqual(1.0, 1.00005), "Brzeg float: roznica ponizej tolerancji");
+    Check(!COD_FEqual(1.0, 1.001), "Brzeg float: roznica powyzej tolerancji");
+
     // Sentinel: liczba wykonanych asercji musi zgadzać się z liczbą testów.
-    assert g_iPassed == 31;
+    // Zgodność z liczbą wywołań Check() pilnuje tests/check_assertion_count.py.
+    assert g_iPassed == 47;
 }

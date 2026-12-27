@@ -24,6 +24,8 @@ gcc -std=gnu17 -O1 -Wall -Wno-parentheses -Wno-unused-result -o "$BUILD/cod_test
     -I"$PAWN_SRC/amx" -I"$PAWN_SRC/linux" \
     -DPAWN_CELL_SIZE=32 -DAMX_NODYNALOAD -lm
 
+python3 "$ROOT/tests/check_assertion_count.py" || exit 1
+
 failed=0
 shopt -s nullglob
 tests=("$ROOT"/tests/logic/*.sma)

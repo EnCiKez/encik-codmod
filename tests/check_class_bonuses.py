@@ -60,6 +60,76 @@ def parse_pawn_array(source, name):
     return [int(n) for n in numbers]
 
 
+DOC_PATH = ROOT / "docs" / "class-bonus-status.md"
+PROPOSALS_PATH = ROOT / "docs" / "class-bonus-proposals.md"
+
+
+def strip_pawn_comments(source):
+    """Usuwa komentarze // i /* */, żeby sprawdzać tylko kod wykonywany przez plugin."""
+    source = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
+    return re.sub(r"//[^\n]*", "", source)
+
+
+def check_consistency(data, source, errors):
+    """Kontrole spójności: JSON, kod, dokumentacja i fundament klas (wybór, respawn, DJ)."""
+    code = strip_pawn_comments(source)
+
+    # 1. Każdy bonus z JSON jest sklasyfikowany jako wdrożony albo niewdrożony (żadnego pominięcia).
+    json_keys = {key for cls in data["classes"] + data.get("premium_classes", [])
+                 for key in cls.get("bonuses", {})}
+    classified = set(IMPLEMENTED) | NOT_IMPLEMENTED
+    for key in sorted(json_keys - classified):
+        errors.append(f"bonus {key!r} z JSON nie jest sklasyfikowany")
+    for key in sorted(classified - json_keys):
+        errors.append(f"bonus {key!r} w tabeli klasyfikacji nie występuje w JSON")
+
+    # 2. Niewdrożone bonusy nie mają żadnego wpisu wykonywalnego w kodzie pluginu.
+    for key in sorted(NOT_IMPLEMENTED):
+        if re.search(r"\b" + re.escape(key) + r"\b", code):
+            errors.append(f"bonus {key!r} jest oznaczony jako niewdrożony, ale występuje w kodzie")
+
+    # 3. Wdrożone bonusy mają tabelę w kodzie (także w strukturze IMPLEMENTED).
+    for key, table in IMPLEMENTED.items():
+        if not re.search(r"new\s+(?:const\s+)?" + re.escape(table) + r"\b", code):
+            errors.append(f"bonus {key!r} deklaruje tabelę {table}, której brak w kodzie")
+
+    # 4. Dokumentacja opisuje każdy wpis i każdy status.
+    if DOC_PATH.exists():
+        doc = DOC_PATH.read_text(encoding="utf-8")
+        rows = re.findall(r"^\| \d+ \|", doc, flags=re.M)
+        total = sum(len(cls.get("bonuses", {})) for cls in data["classes"] + data.get("premium_classes", []))
+        if len(rows) != total:
+            errors.append(f"docs/class-bonus-status.md: {len(rows)} wierszy tabeli, a JSON ma {total} wpisów")
+        for key in sorted(json_keys):
+            if f"`{key}`" not in doc:
+                errors.append(f"docs/class-bonus-status.md nie opisuje bonusu {key!r}")
+    else:
+        errors.append("brak docs/class-bonus-status.md")
+
+    # 5. Fundament klas: wybór, aktywacja po respawnie, Double Jump, reset przy połączeniu.
+    must = {
+        "GOAT zablokowany do wyboru": r"classId\s*>=\s*PREMIUM_GOAT",
+        "aktywna klasa z wybranej dopiero przy spawnie": r"g_iActiveClass\[id\]\s*=\s*g_iSelectedClass\[id\]",
+        "Double Jump dla każdej klasy przy spawnie": r"cod_set_extra_jumps\(id,\s*1\)",
+        "strip broni przy spawnie": r"strip_user_weapons\(id\)",
+        "HP z tabeli klasy przy spawnie": r"set_user_health\(id,\s*COD_HealthForPct\(g_iClassHealthPct\[classId\]\)\)",
+        "reset klasy przy połączeniu": r"public client_putinserver\(id\)[\s\S]*?g_iActiveClass\[id\]\s*=\s*0",
+        "reset klasy przy rozłączeniu": r"public client_disconnected\(id\)[\s\S]*?g_iActiveClass\[id\]\s*=\s*0",
+        "reset prędkości przy spawnie": r"g_flSpeedApplied\[id\]\s*=\s*0\.0;\s*g_flSpeedBase\[id\]\s*=\s*0\.0;",
+        "wiele trafień: bonus pociskowy tylko w OnTraceAttack": r"public OnTraceAttack[\s\S]*?COD_IsBulletDamage",
+        "nóż bez headshota": r"COD_HeadshotBonusApplies\(get_tr2\(trace, TR_iHitgroup\),\s*knife\)",
+    }
+    for label, pattern in must.items():
+        if not re.search(pattern, code):
+            errors.append(f"fundament klas: brak {label}")
+
+    # 6. Każda klasa z bronią ma nazwę broni zaczynającą się od weapon_ (lub pusty slot premium).
+    for cls in data["classes"]:
+        weapon = cls.get("weapon", "")
+        if not weapon.startswith("weapon_"):
+            errors.append(f"klasa {cls['name']}: nieprawidłowa nazwa broni {weapon!r}")
+
+
 def main():
     data = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     source = PAWN_PATH.read_text(encoding="utf-8")
@@ -95,6 +165,8 @@ def main():
             actual = tables[key][index]
             if actual != expected:
                 errors.append(f"[{label}] {key}: tabela {table_name}={actual}, JSON={expected}")
+
+    check_consistency(data, source, errors)
 
     if errors:
         print("FAIL: niezgodności między JSON a kodem:")
