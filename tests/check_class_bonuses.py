@@ -20,6 +20,8 @@ IMPLEMENTED = {
     "health_pct": "g_iClassHealthPct",
     "damage_pct": "g_iClassDamagePct",
     "speed_pct": "g_iClassSpeedPct",
+    "headshot_damage_pct": "g_iClassHeadshotDmgPct",
+    "weapon_damage_pct": "g_iClassWeaponDmgPct",
 }
 
 # Bonusy z JSON, które kod jeszcze nie obsługuje. Nie wolno ich oznaczać jako wdrożone.
@@ -29,8 +31,6 @@ NOT_IMPLEMENTED = {
     "aura_kill_pct",
     "reload_pct",
     "scope_speed_pct",
-    "weapon_damage_pct",
-    "headshot_damage_pct",
     "headshot_aura_pct",
     "recoil_pct",
     "critical_chance_pct",

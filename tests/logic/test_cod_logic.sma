@@ -27,6 +27,14 @@ main()
     Check(COD_FEqual(COD_ScaleDamage(100.0, 8), 108.0), "Obrazenia: RIZZLER +8%");
     Check(COD_FEqual(COD_ScaleDamage(50.0, 12), 56.0), "Obrazenia: 50 z +12% = 56");
 
+    // Łączny procent obrażeń (headshot i broń addytywnie, bez kumulacji składanej).
+    Check(COD_DamagePctTotal(0, 10, 7, false, false) == 0, "Obrazenia: bez trafienia w glowe i bez AWP brak bonusu");
+    Check(COD_DamagePctTotal(0, 10, 7, true, false) == 10, "Obrazenia: RIZZ GOD headshot +10%");
+    Check(COD_DamagePctTotal(0, 10, 7, false, true) == 7, "Obrazenia: SIGMA MALE AWP +7%");
+    Check(COD_DamagePctTotal(0, 10, 7, true, true) == 17, "Obrazenia: headshot z AWP sumuje sie addytywnie");
+    Check(COD_DamagePctTotal(12, 8, 0, true, false) == 20, "Obrazenia: GOAT damage_pct 12 + headshot 8 = 20");
+    Check(COD_FEqual(COD_ScaleDamage(100.0, COD_DamagePctTotal(0, 10, 7, true, true)), 117.0), "Obrazenia: 100 z +17% = 117");
+
     // Prędkość: pierwsze ustawienie po świeżym resecie silnika.
     new Float:base = 0.0;
     new Float:applied = 0.0;
@@ -61,5 +69,5 @@ main()
     Check(COD_CanExtraJump(1, 2, 0, COD_IN_JUMP, 0), "Triple Jump: trzeci skok w powietrzu dozwolony");
 
     // Sentinel: liczba wykonanych asercji musi zgadzać się z liczbą testów.
-    assert g_iPassed == 18;
+    assert g_iPassed == 24;
 }

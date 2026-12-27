@@ -32,6 +32,26 @@ stock Float:COD_ScaleDamage(Float:damage, pct)
     return damage * (float(100 + pct) / 100.0);
 }
 
+// Łączny procent obrażeń: bonus klasowy + bonus za headshot (tylko przy trafieniu w głowę)
+// + bonus za broń (tylko przy AWP). Sumowany addytywnie, bez składania bonusów z sobą,
+// więc kilka bonusów nie daje wykładniczego wzrostu.
+stock COD_DamagePctTotal(basePct, headshotPct, weaponPct, bool:headshot, bool:awp)
+{
+    new total = basePct;
+
+    if (headshot)
+    {
+        total += headshotPct;
+    }
+
+    if (awp)
+    {
+        total += weaponPct;
+    }
+
+    return total;
+}
+
 // Prędkość po bonusie procentowym, idempotentna.
 // current       - prędkość odczytana z silnika po ResetMaxSpeed
 // lastApplied   - wartość, którą plugin ustawił poprzednim razem (0.0 jeśli brak)

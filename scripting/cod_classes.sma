@@ -2,6 +2,7 @@
 #include <fun>
 #include <fakemeta>
 #include <hamsandwich>
+#include <cstrike>
 #include <cod_core>
 #include <cod_logic>
 
@@ -12,10 +13,11 @@
 #define MAX_PLAYERS 32
 #define CLASS_COUNT 17
 #define PREMIUM_GOAT 16
+#define COD_HITGROUP_HEAD 1
 
 // Dane z configs/classes.json (16 klas startowych) oraz premium GOAT (indeks 16).
-// Wdrożone są tylko bonusy: health_pct, damage_pct, speed_pct.
-// Pozostałe bonusy z JSON nie są jeszcze obsługiwane (patrz docs/classes-and-perks.md).
+// Wdrożone są bonusy: health_pct, damage_pct, speed_pct, headshot_damage_pct, weapon_damage_pct.
+// Pozostałe bonusy z JSON nie są jeszcze obsługiwane (patrz docs/class-bonus-status.md).
 new const g_szClassNames[CLASS_COUNT][] = {
     "RIZZLER", "SKIBIDI", "SIGMA", "NPC", "GYATT", "GOOFY", "FANUM TAX", "SIGMA MALE",
     "RIZZ GOD", "OHIO FINAL BOSS", "GIGACHAD", "DELULU", "MEWING", "YAPPER", "BRO IS COOKED",
@@ -41,9 +43,20 @@ new const g_iClassSpeedPct[CLASS_COUNT] = {
     0, 7, 0, 0, 3, 0, 0, 0, 0, -4, 0, 0, 0, 0, 0, 3, 0
 };
 
+new const g_iClassHeadshotDmgPct[CLASS_COUNT] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 8
+};
+
+new const g_iClassWeaponDmgPct[CLASS_COUNT] = {
+    0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0
+};
+
 // Klasa wybrana w menu (zmiana dopiero po respawnie) i klasa aktywna (stosowana w grze).
 new g_iSelectedClass[MAX_PLAYERS + 1];
 new g_iActiveClass[MAX_PLAYERS + 1];
+
+// Trafienie w głowę zapamiętane przez TraceAttack dla atakującego; zużywane w TakeDamage.
+new bool:g_bHeadshotPending[MAX_PLAYERS + 1];
 
 // Stan prędkości: ostatnio ustawiona wartość i zapamiętana baza, żeby bonus się nie kumulował.
 new Float:g_flSpeedApplied[MAX_PLAYERS + 1];
@@ -64,6 +77,7 @@ public plugin_init()
     register_clcmd("say_team /class", "CmdClassMenu");
 
     RegisterHam(Ham_Spawn, "player", "OnPlayerSpawn", 1);
+    RegisterHam(Ham_TraceAttack, "player", "OnTraceAttack");
     RegisterHam(Ham_TakeDamage, "player", "OnTakeDamage");
     RegisterHam(Ham_CS_Player_ResetMaxSpeed, "player", "OnResetMaxSpeed", 1);
 }
@@ -74,6 +88,7 @@ public client_putinserver(id)
     g_iActiveClass[id] = 0;
     g_flSpeedApplied[id] = 0.0;
     g_flSpeedBase[id] = 0.0;
+    g_bHeadshotPending[id] = false;
 }
 
 public client_disconnected(id)
@@ -82,6 +97,7 @@ public client_disconnected(id)
     g_iActiveClass[id] = 0;
     g_flSpeedApplied[id] = 0.0;
     g_flSpeedBase[id] = 0.0;
+    g_bHeadshotPending[id] = false;
 }
 
 // Zwraca 1, jeśli klasa została wybrana. GOAT nie jest jeszcze dostępny do wyboru.
@@ -189,6 +205,17 @@ public OnPlayerSpawn(id)
     client_print(id, print_center, "Klasa: %s", g_szClassNames[classId]);
 }
 
+// TraceAttack działa przed TakeDamage dla pocisków i zapamiętuje, czy trafiono w głowę.
+public OnTraceAttack(victim, attacker, Float:damage, Float:direction[3], trace, damagebits)
+{
+    if (attacker >= 1 && attacker <= MAX_PLAYERS)
+    {
+        g_bHeadshotPending[attacker] = (get_tr2(trace, TR_iHitgroup) == COD_HITGROUP_HEAD);
+    }
+
+    return HAM_IGNORED;
+}
+
 public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
 {
     if (attacker < 1 || attacker > MAX_PLAYERS || attacker == victim || !is_user_alive(attacker))
@@ -196,7 +223,21 @@ public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
         return HAM_IGNORED;
     }
 
-    new pct = g_iClassDamagePct[g_iActiveClass[attacker]];
+    // Flaga headshotu dotyczy tylko bieżącego trafienia; zużywamy ją zawsze.
+    new bool:headshot = g_bHeadshotPending[attacker];
+    g_bHeadshotPending[attacker] = false;
+
+    new classId = g_iActiveClass[attacker];
+    new bool:awp = (get_user_weapon(attacker) == CSW_AWP);
+
+    new pct = COD_DamagePctTotal(
+        g_iClassDamagePct[classId],
+        g_iClassHeadshotDmgPct[classId],
+        g_iClassWeaponDmgPct[classId],
+        headshot,
+        awp
+    );
+
     if (pct == 0)
     {
         return HAM_IGNORED;
