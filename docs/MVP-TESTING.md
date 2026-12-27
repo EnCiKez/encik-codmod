@@ -3,7 +3,7 @@
 ## Zakres
 Ten build jest wczesnym MVP do testów technicznych. Zawiera:
 - `cod_core.amxx` - logowanie zdarzen wejscia/wyjscia.
-- `cod_storage.amxx` - asynchroniczny profil SteamID, portfel AURA i natywy.
+- `cod_storage.amxx` - asynchroniczny profil SteamID, portfel AURA, natywy i nagrody AURA za kill/headshot.
 - `cod_classes.amxx` - trzy klasy testowe.
 - `cod_perks.amxx` - jeden perk testowy.
 
@@ -73,7 +73,8 @@ Plik `scripting/include/cod_storage.inc` deklaruje:
 4. Wyjdź i wejdź ponownie. Profil musi zostać odczytany, bez duplikowania rekordów.
 5. Użyj `/class`, wybierz każdą klasę i sprawdź HP po respawnie.
 6. Użyj `/perk`, włącz Meme Armor i sprawdź dodatkowe 20 HP po respawnie.
-7. Zweryfikuj logi serwera pod kątem błędów SQLx i AMXX.
+7. Zabij przeciwnika i sprawdź +1 AURA; headshot powinien dać +2 AURA.
+8. Zweryfikuj logi serwera pod kątem błędów SQLx i AMXX.
 
 ## Ważne ograniczenia
 - AURA ma limit MVP 2 147 483 647, żeby wynik mieścił się w signed 32-bit Pawn.
