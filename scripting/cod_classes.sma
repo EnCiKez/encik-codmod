@@ -31,11 +31,11 @@ new const g_szClassWeapons[CLASS_COUNT][] = {
 };
 
 new const g_iClassHealthPct[CLASS_COUNT] = {
-    0, 0, 0, 12, 0, 0, 0, 0, 0, 20, 10, 0, 0, 0, 0, 7, 12
+    0, 0, 0, 12, 0, 0, 0, 0, 0, 20, 10, 0, 0, 0, 0, 7, 10
 };
 
 new const g_iClassDamagePct[CLASS_COUNT] = {
-    8, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 4, 0, 3, 4, 12
+    8, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 4, 0, 3, 4, 10
 };
 
 new const g_iClassSpeedPct[CLASS_COUNT] = {
@@ -43,7 +43,7 @@ new const g_iClassSpeedPct[CLASS_COUNT] = {
 };
 
 new const g_iClassHeadshotDmgPct[CLASS_COUNT] = {
-    0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 8
+    0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 5
 };
 
 new const g_iClassWeaponDmgPct[CLASS_COUNT] = {

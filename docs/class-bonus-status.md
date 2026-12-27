@@ -54,9 +54,9 @@ Pola w tej chwili: wdrożone 5 z 17 (`health_pct`, `damage_pct`, `speed_pct`, `h
 | 29 | `health_pct` | SIX SEVEN | 7 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
 | 30 | `damage_pct` | SIX SEVEN | 4 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 31 | `speed_pct` | SIX SEVEN | 3 | Wdrożone | scripting/cod_classes.sma: OnResetMaxSpeed (COD_ComputeMaxSpeed) | Test logiki prędkości bez kumulacji; w grze: runtime |
-| 32 | `damage_pct` | GOAT | 12 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
-| 33 | `health_pct` | GOAT | 12 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
-| 34 | `headshot_damage_pct` | GOAT | 8 | Wdrożone (poprawione w tej turze) | scripting/cod_classes.sma: OnTraceAttack, COD_DamagePctTotal | Test logiki COD_DamagePctTotal i COD_HeadshotBonusApplies (wykonywany w CI); w grze: runtime, trafienie w głowę, w korpus i nożem |
+| 32 | `damage_pct` | GOAT | 10 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
+| 33 | `health_pct` | GOAT | 10 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
+| 34 | `headshot_damage_pct` | GOAT | 5 | Wdrożone (poprawione w tej turze) | scripting/cod_classes.sma: OnTraceAttack, COD_DamagePctTotal | Test logiki COD_DamagePctTotal i COD_HeadshotBonusApplies (wykonywany w CI); w grze: runtime, trafienie w głowę, w korpus i nożem |
 
 Legenda statusu:
 - **Wdrożone** — jest kod i test logiki. Efekt w grze nie został jeszcze sprawdzony na serwerze CS 1.6; test runtime jest opisany w `tests/README.md`.
