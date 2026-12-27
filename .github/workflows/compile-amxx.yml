@@ -174,7 +174,7 @@ jobs:
       - name: Zbuduj kompilator pawncc
         run: |
           set -euo pipefail
-          cmake -S "${RUNNER_TEMP}/pawn" -B "${RUNNER_TEMP}/pawn-build" -DCMAKE_BUILD_TYPE=Release
+          cmake -S "${RUNNER_TEMP}/pawn" -B "${RUNNER_TEMP}/pawn-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
           cmake --build "${RUNNER_TEMP}/pawn-build" --target pawncc -j2
           test -x "${RUNNER_TEMP}/pawn-build/pawncc"
 
