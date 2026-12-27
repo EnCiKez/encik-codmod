@@ -2,9 +2,10 @@
 #include <fakemeta>
 #include <hamsandwich>
 #include <cstrike>
+#include <cod_logic>
 
 #define PLUGIN_NAME "COD MOD by EnCiK"
-#define PLUGIN_VERSION "0.2.0"
+#define PLUGIN_VERSION "0.2.1"
 #define PLUGIN_AUTHOR "EnCiK"
 
 #define MAX_PLAYERS 32
@@ -14,11 +15,14 @@
 #define TASK_RESPAWN 2000
 
 #define RESPAWN_DELAY 2.0
-#define JUMP_VELOCITY 268.3
 #define MAX_EXTRA_JUMPS 2
 
 new g_iExtraJumps[MAX_PLAYERS + 1];
 new g_iJumpsUsed[MAX_PLAYERS + 1];
+
+// Stan rundy i mapy: odradzanie jest dozwolone tylko w trakcie rundy.
+new bool:g_bRoundEnded;
+new bool:g_bMapEnding;
 
 public plugin_natives()
 {
@@ -33,7 +37,16 @@ public plugin_init()
     RegisterHam(Ham_Killed, "player", "OnPlayerKilled", 1);
     register_forward(FM_PlayerPreThink, "OnPlayerPreThink");
 
+    register_logevent("OnRoundEnd", 2, "1=Round_End");
+    register_logevent("OnRoundStart", 2, "1=Round_Start");
+
     log_amx("[COD MOD] Uruchomiono wersje %s (TDM, Double Jump, respawn).", PLUGIN_VERSION);
+}
+
+public plugin_end()
+{
+    // Po tym zdarzeniu nie planujemy już odrodzeń.
+    g_bMapEnding = true;
 }
 
 public client_putinserver(id)
@@ -69,12 +82,43 @@ public client_disconnected(id)
     log_amx("[COD MOD] Gracz opuscil serwer: %s (slot %d).", player_name, id);
 }
 
+// Odradzanie jest dozwolone tylko w trakcie rundy i przed zmianą mapy.
+bool:CanRespawnNow()
+{
+    return !g_bRoundEnded && !g_bMapEnding;
+}
+
+public OnRoundEnd()
+{
+    g_bRoundEnded = true;
+
+    // Anuluj odrodzenia zaplanowane przed końcem rundy.
+    new players[MAX_PLAYERS], count, i;
+    get_players(players, count, "h");
+    for (i = 0; i < count; i++)
+    {
+        remove_task(TASK_RESPAWN + players[i]);
+    }
+}
+
+public OnRoundStart()
+{
+    g_bRoundEnded = false;
+}
+
 // Przydział do drużyny TDM: mniej liczna drużyna dostaje nowego gracza.
 public TaskAutoJoin(taskId)
 {
     new id = taskId - TASK_JOIN;
-    if (!is_user_connected(id))
+    if (!is_user_connected(id) || g_bMapEnding)
     {
+        return;
+    }
+
+    // Między rundami nie przydzielamy drużyny od razu, tylko ponawiamy próbę po chwili.
+    if (g_bRoundEnded)
+    {
+        set_task(1.0, "TaskAutoJoin", taskId);
         return;
     }
 
@@ -122,14 +166,19 @@ public OnPlayerSpawn(id)
 public OnPlayerKilled(victim, attacker, shouldgib)
 {
     remove_task(TASK_RESPAWN + victim);
-    set_task(RESPAWN_DELAY, "TaskRespawn", TASK_RESPAWN + victim);
+
+    if (CanRespawnNow())
+    {
+        set_task(RESPAWN_DELAY, "TaskRespawn", TASK_RESPAWN + victim);
+    }
+
     return HAM_IGNORED;
 }
 
 public TaskRespawn(taskId)
 {
     new id = taskId - TASK_RESPAWN;
-    if (!is_user_connected(id) || is_user_alive(id))
+    if (!is_user_connected(id) || is_user_alive(id) || !CanRespawnNow())
     {
         return;
     }
@@ -158,22 +207,16 @@ public OnPlayerPreThink(id)
         return FMRES_IGNORED;
     }
 
-    if (g_iJumpsUsed[id] >= g_iExtraJumps[id])
-    {
-        return FMRES_IGNORED;
-    }
-
     new buttons = pev(id, pev_button);
     new oldButtons = pev(id, pev_oldbuttons);
 
-    // Reaguj tylko na nowe wciśnięcie, nie na przytrzymanie spacji.
-    if ((buttons & IN_JUMP) && !(oldButtons & IN_JUMP))
+    if (COD_CanExtraJump(g_iJumpsUsed[id], g_iExtraJumps[id], flags, buttons, oldButtons))
     {
         g_iJumpsUsed[id]++;
 
         new Float:velocity[3];
         pev(id, pev_velocity, velocity);
-        velocity[2] = JUMP_VELOCITY;
+        velocity[2] = COD_JUMP_VELOCITY;
         set_pev(id, pev_velocity, velocity);
     }
 

@@ -3,19 +3,19 @@
 #include <fakemeta>
 #include <hamsandwich>
 #include <cod_core>
+#include <cod_logic>
 
 #define PLUGIN_NAME "COD MOD - Classes"
-#define PLUGIN_VERSION "0.2.0"
+#define PLUGIN_VERSION "0.2.1"
 #define PLUGIN_AUTHOR "EnCiK"
 
 #define MAX_PLAYERS 32
-#define BASE_HEALTH 100
 #define CLASS_COUNT 17
 #define PREMIUM_GOAT 16
 
-// Dane z configs/classes.json (16 klas startowych) oraz premium GOAT.
-// Bonusy zapisane jako procenty. Tylko HP, obrażenia i prędkość mają działające efekty.
-// Pozostałe bonusy z JSON (aura, przeładowanie, odrzut, krytyki, pancerz itd.) czekają na wdrożenie.
+// Dane z configs/classes.json (16 klas startowych) oraz premium GOAT (indeks 16).
+// Wdrożone są tylko bonusy: health_pct, damage_pct, speed_pct.
+// Pozostałe bonusy z JSON nie są jeszcze obsługiwane (patrz docs/classes-and-perks.md).
 new const g_szClassNames[CLASS_COUNT][] = {
     "RIZZLER", "SKIBIDI", "SIGMA", "NPC", "GYATT", "GOOFY", "FANUM TAX", "SIGMA MALE",
     "RIZZ GOD", "OHIO FINAL BOSS", "GIGACHAD", "DELULU", "MEWING", "YAPPER", "BRO IS COOKED",
@@ -41,7 +41,20 @@ new const g_iClassSpeedPct[CLASS_COUNT] = {
     0, 7, 0, 0, 3, 0, 0, 0, 0, -4, 0, 0, 0, 0, 0, 3, 0
 };
 
+// Klasa wybrana w menu (zmiana dopiero po respawnie) i klasa aktywna (stosowana w grze).
 new g_iSelectedClass[MAX_PLAYERS + 1];
+new g_iActiveClass[MAX_PLAYERS + 1];
+
+// Stan prędkości: ostatnio ustawiona wartość i zapamiętana baza, żeby bonus się nie kumulował.
+new Float:g_flSpeedApplied[MAX_PLAYERS + 1];
+new Float:g_flSpeedBase[MAX_PLAYERS + 1];
+
+public plugin_natives()
+{
+    register_native("cod_get_selected_class", "NativeGetSelectedClass");
+    register_native("cod_get_active_class", "NativeGetActiveClass");
+    register_native("cod_set_selected_class", "NativeSetSelectedClass");
+}
 
 public plugin_init()
 {
@@ -58,11 +71,29 @@ public plugin_init()
 public client_putinserver(id)
 {
     g_iSelectedClass[id] = 0;
+    g_iActiveClass[id] = 0;
+    g_flSpeedApplied[id] = 0.0;
+    g_flSpeedBase[id] = 0.0;
 }
 
 public client_disconnected(id)
 {
     g_iSelectedClass[id] = 0;
+    g_iActiveClass[id] = 0;
+    g_flSpeedApplied[id] = 0.0;
+    g_flSpeedBase[id] = 0.0;
+}
+
+// Zwraca 1, jeśli klasa została wybrana. GOAT nie jest jeszcze dostępny do wyboru.
+bool:SetSelectedClass(id, classId)
+{
+    if (classId < 0 || classId >= PREMIUM_GOAT)
+    {
+        return false;
+    }
+
+    g_iSelectedClass[id] = classId;
+    return true;
 }
 
 public CmdClassMenu(id)
@@ -85,9 +116,11 @@ public CmdClassMenu(id)
         }
         else
         {
-            formatex(label, charsmax(label), "%s \d(HP: %d)%s",
-                g_szClassNames[i], BASE_HEALTH + (BASE_HEALTH * g_iClassHealthPct[i]) / 100,
-                g_iSelectedClass[id] == i ? " \y[WYBRANA]" : "");
+            new hp = COD_HealthForPct(g_iClassHealthPct[i]);
+            formatex(label, charsmax(label), "%s \d(HP: %d)%s%s",
+                g_szClassNames[i], hp,
+                g_iSelectedClass[id] == i ? " \y[WYBRANA]" : "",
+                g_iActiveClass[id] == i ? " \w[AKTYWNA]" : "");
         }
 
         menu_additem(menu, label, item);
@@ -110,21 +143,14 @@ public HandleClassMenu(id, menu, item)
     menu_item_getinfo(menu, item, access, info, charsmax(info), _, _, callback);
     new classId = str_to_num(info);
 
-    if (classId < 0 || classId >= CLASS_COUNT)
-    {
-        menu_destroy(menu);
-        return PLUGIN_HANDLED;
-    }
-
     if (classId == PREMIUM_GOAT)
     {
         client_print(id, print_chat, "^4[COD MOD]^1 Klasa ^3GOAT^1 bedzie dostepna po wdrozeniu zakupow premium.");
     }
-    else
+    else if (SetSelectedClass(id, classId))
     {
-        g_iSelectedClass[id] = classId;
         client_print(id, print_chat,
-            "^4[COD MOD]^1 Wybrano klase ^3%s^1. Zmiana zadziala po nastepnym respawnie.",
+            "^4[COD MOD]^1 Wybrano klase ^3%s^1. Zacznie obowiazywac po nastepnym respawnie.",
             g_szClassNames[classId]);
     }
 
@@ -132,7 +158,7 @@ public HandleClassMenu(id, menu, item)
     return PLUGIN_HANDLED;
 }
 
-// Klasa aktywuje się po odrodzeniu, więc stosujemy ją tutaj.
+// Klasa wybrana staje się aktywna dopiero tutaj, przy odrodzeniu.
 public OnPlayerSpawn(id)
 {
     if (!is_user_alive(id))
@@ -140,11 +166,12 @@ public OnPlayerSpawn(id)
         return;
     }
 
-    new classId = g_iSelectedClass[id];
-    if (classId < 0 || classId >= CLASS_COUNT)
-    {
-        classId = 0;
-    }
+    g_iActiveClass[id] = g_iSelectedClass[id];
+    new classId = g_iActiveClass[id];
+
+    // Nowe odrodzenie zaczyna prędkość od świeżej bazy silnika.
+    g_flSpeedApplied[id] = 0.0;
+    g_flSpeedBase[id] = 0.0;
 
     strip_user_weapons(id);
     give_item(id, "weapon_knife");
@@ -154,7 +181,7 @@ public OnPlayerSpawn(id)
         give_item(id, g_szClassWeapons[classId]);
     }
 
-    set_user_health(id, BASE_HEALTH + (BASE_HEALTH * g_iClassHealthPct[classId]) / 100);
+    set_user_health(id, COD_HealthForPct(g_iClassHealthPct[classId]));
 
     // Double Jump jest cechą każdej klasy.
     cod_set_extra_jumps(id, 1);
@@ -169,13 +196,13 @@ public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
         return HAM_IGNORED;
     }
 
-    new classId = g_iSelectedClass[attacker];
-    if (g_iClassDamagePct[classId] == 0)
+    new pct = g_iClassDamagePct[g_iActiveClass[attacker]];
+    if (pct == 0)
     {
         return HAM_IGNORED;
     }
 
-    SetHamParamFloat(4, damage * (float(100 + g_iClassDamagePct[classId]) / 100.0));
+    SetHamParamFloat(4, COD_ScaleDamage(damage, pct));
     return HAM_IGNORED;
 }
 
@@ -186,13 +213,51 @@ public OnResetMaxSpeed(id)
         return HAM_IGNORED;
     }
 
-    new classId = g_iSelectedClass[id];
-    if (g_iClassSpeedPct[classId] == 0)
+    new pct = g_iClassSpeedPct[g_iActiveClass[id]];
+    if (pct == 0)
     {
         return HAM_IGNORED;
     }
 
-    new Float:speed = get_user_maxspeed(id);
-    set_user_maxspeed(id, speed * (float(100 + g_iClassSpeedPct[classId]) / 100.0));
+    new Float:current = get_user_maxspeed(id);
+    new Float:result = COD_ComputeMaxSpeed(current, g_flSpeedApplied[id], g_flSpeedBase[id], pct);
+
+    set_user_maxspeed(id, result);
+    g_flSpeedApplied[id] = result;
     return HAM_IGNORED;
+}
+
+public NativeGetSelectedClass(pluginId, numParams)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS)
+    {
+        return -1;
+    }
+
+    return g_iSelectedClass[id];
+}
+
+public NativeGetActiveClass(pluginId, numParams)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS)
+    {
+        return -1;
+    }
+
+    return g_iActiveClass[id];
+}
+
+public NativeSetSelectedClass(pluginId, numParams)
+{
+    new id = get_param(1);
+    new classId = get_param(2);
+
+    if (id < 1 || id > MAX_PLAYERS || !is_user_connected(id))
+    {
+        return 0;
+    }
+
+    return SetSelectedClass(id, classId) ? 1 : 0;
 }
