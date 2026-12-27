@@ -212,6 +212,9 @@ stock Float:COD_ScaleDamage(Float:damage, pct)
 // Łączny procent obrażeń: bonus klasowy + bonus za headshot (tylko przy trafieniu w głowę)
 // + bonus za broń (tylko przy AWP). Sumowany addytywnie, bez składania bonusów z sobą,
 // więc kilka bonusów nie daje wykładniczego wzrostu.
+#define COD_DAMAGE_BONUS_CAP_PCT 25
+#define COD_HEADSHOT_BONUS_CAP_PCT 30
+
 stock COD_DamagePctTotal(basePct, headshotPct, weaponPct, bool:headshot, bool:awp)
 {
     new total = basePct;
@@ -224,6 +227,18 @@ stock COD_DamagePctTotal(basePct, headshotPct, weaponPct, bool:headshot, bool:aw
     if (awp)
     {
         total += weaponPct;
+    }
+
+    // Limit jest egzekwowany centralnie na ścieżce obrażeń klas.
+    // Headshot ma osobny, nieco wyższy pułap; premie nadal sumują się addytywnie.
+    new cap = headshot ? COD_HEADSHOT_BONUS_CAP_PCT : COD_DAMAGE_BONUS_CAP_PCT;
+    if (total > cap)
+    {
+        total = cap;
+    }
+    else if (total < -100)
+    {
+        total = -100;
     }
 
     return total;

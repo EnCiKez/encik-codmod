@@ -37,6 +37,8 @@ main()
     Check(COD_DamagePctTotal(0, 10, 7, true, true) == 17, "Obrazenia: headshot z AWP sumuje sie addytywnie");
     Check(COD_DamagePctTotal(12, 8, 0, true, false) == 20, "Obrazenia: GOAT damage_pct 12 + headshot 8 = 20");
     Check(COD_FEqual(COD_ScaleDamage(100.0, COD_DamagePctTotal(0, 10, 7, true, true)), 117.0), "Obrazenia: 100 z +17% = 117");
+    Check(COD_DamagePctTotal(30, 0, 0, false, false) == COD_DAMAGE_BONUS_CAP_PCT, "Limit: zwykle obrazenia nie przekraczaja +25%");
+    Check(COD_DamagePctTotal(25, 10, 7, true, true) == COD_HEADSHOT_BONUS_CAP_PCT, "Limit: headshot z AWP nie przekracza +30%");
 
     // Rozróżnienie pocisków od innych obrażeń (granat, nóż, upadek).
     Check(COD_IsBulletDamage(COD_DMG_BULLET), "Obrazenia: DMG_BULLET rozpoznany jako pocisk");
@@ -242,7 +244,7 @@ main()
 
     // Sentinel: liczba wykonanych asercji musi zgadzać się z liczbą testów.
     // Zgodność z liczbą wywołań Check() pilnuje tests/check_assertion_count.py.
-    assert g_iPassed == 62;
+    assert g_iPassed == 64;
 
     // Znacznik ukończenia: runner przyjmuje wynik tylko wtedy, gdy main() dotarł do tego miejsca.
     return COD_TEST_COMPLETE;
