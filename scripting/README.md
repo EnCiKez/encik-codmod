@@ -30,3 +30,8 @@ Deklaracje znajdują się w `scripting/include/cod_storage.inc`:
 Klasy i perk są testowe i nie są zapisywane po wyjściu. EXP, poziomy, double jump, VIP, gildie i pozostałe systemy nie są częścią tego builda. AURA ma limit 2 147 483 647 do czasu wdrożenia bezpiecznej reprezentacji 64-bitowej w Pawn.
 
 Skompilowane pliki .amxx są artefaktami budowania i nie powinny trafiać do repozytorium.
+
+## Przełącznik nagród AURA za zabójstwa
+
+- Cvar `cod_aura_kill_rewards` (domyślnie `0`) steruje automatycznym przyznawaniem AURY za zabójstwa i headshoty w `cod_storage.sma`.
+- Wyłączenie nie wpływa na ręczne operacje AURA (`cod_storage_add_aura`) ani na transakcje SQL.

@@ -81,3 +81,12 @@ CS 1.6 nie podaje asyst, więc plugin musi śledzić obrażenia:
 
 - Nie zwiększać limitu salda ponad `2 147 483 647` bez osobnego projektu (patrz `docs/decisions-pending.md`).
 - Nie wdrażać bonusów AURA jako działających przed testem runtime nagród.
+
+## Decyzja dyrektora: tymczasowe wyłączenie nagród za zabójstwa i headshoty
+
+- Cvar `cod_aura_kill_rewards` (`cod_storage.sma`) ma domyślnie wartość `0`: automatyczne przyznawanie AURY za zabójstwa i headshoty jest wyłączone.
+- Wartość `1` przywraca dotychczasowe nagrody tymczasowe (`COD_TEMP_AURA_KILL` = 1, `COD_TEMP_AURA_HEADSHOT` = 2). Nie są one zatwierdzone jako wartości docelowe.
+- Przełącznik działa tylko na ścieżkę zdarzeń śmierci. Ręczne operacje AURA przez `cod_storage_add_aura` i transakcje przez `cod_apply_aura_transaction` nie są blokowane.
+- Nie wdrożono bonusów AURA, asyst ani perków. Mechanizm nagród nie został usunięty.
+- Test `COD_AuraRewardForDeath` (tests/logic) sprawdza brak nagrody przy wyłączonym przełączniku oraz poprawne wartości przy włączonym.
+- Trwałego, idempotentnego `operation_id` jeszcze nie ma. Obecny format `cod-<player_id>-<systime>-<licznik>` nie jest odporny na restart serwera. Szczegóły: docs/storage-audit.md.

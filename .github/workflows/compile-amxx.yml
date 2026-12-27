@@ -1,20 +1,12 @@
 name: Compile AMX Mod X plugins
 
+# Brak filtrów paths: każdy push i PR do gałęzi objętych CI uruchamia wszystkie joby,
+# także zmiany wyłącznie w dokumentacji.
 on:
   push:
     branches: [main, integration/codmod-dev]
-    paths:
-      - "scripting/**"
-      - "data/migrations/**"
-      - "tests/**"
-      - ".github/workflows/compile-amxx.yml"
   pull_request:
     branches: [main, integration/codmod-dev]
-    paths:
-      - "scripting/**"
-      - "data/migrations/**"
-      - "tests/**"
-      - ".github/workflows/compile-amxx.yml"
   workflow_dispatch:
 
 permissions:

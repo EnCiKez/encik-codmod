@@ -12,6 +12,9 @@
 #include "amx.h"
 #include "amxaux.h"
 
+// Musi być zgodne z COD_TEST_COMPLETE w tests/logic/*.sma.
+#define COD_TEST_COMPLETE 49374
+
 int AMXEXPORT AMXAPI amx_FloatInit(AMX *amx);
 int AMXEXPORT AMXAPI amx_FloatCleanup(AMX *amx);
 
@@ -51,6 +54,14 @@ int main(int argc, char *argv[])
     {
         fprintf(stderr, "Błąd wykonania %s: kod %d%s\n", argv[1], err,
             err == AMX_ERR_ASSERT ? " (asercja)" : "");
+        return 1;
+    }
+
+    // Program musi zwrócić znacznik ukończenia; wczesny return daje 0 i nie przechodzi.
+    if (ret != COD_TEST_COMPLETE)
+    {
+        fprintf(stderr, "Test %s nie dotarł do końca (zwrócono %ld, oczekiwano %d)\n",
+            argv[1], (long)ret, COD_TEST_COMPLETE);
         return 1;
     }
 

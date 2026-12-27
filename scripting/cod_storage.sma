@@ -1,5 +1,6 @@
 #include <amxmodx>
 #include <sqlx>
+#include <cod_logic>
 
 #define PLUGIN_NAME "COD MOD - Storage"
 #define PLUGIN_VERSION "0.2.0"
@@ -14,6 +15,7 @@ new bool:g_bProfileLoaded[MAX_PLAYERS + 1];
 new g_iPlayerId[MAX_PLAYERS + 1];
 new g_iAura[MAX_PLAYERS + 1];
 new g_iOperationCounter;
+new g_pKillRewards;
 
 public plugin_natives()
 {
@@ -26,6 +28,9 @@ public plugin_init()
 {
     register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
     register_event("DeathMsg", "Event_DeathMsg", "a");
+    // Tymczasowo wyłączone: nagrody AURA za zabójstwa i headshoty nie są zatwierdzone.
+    // Ręczne operacje AURA (cod_storage_add_aura) działają niezależnie od tego przełącznika.
+    g_pKillRewards = register_cvar("cod_aura_kill_rewards", "0");
     g_pSqlHost = register_cvar("cod_sql_host", "");
     g_pSqlUser = register_cvar("cod_sql_user", "");
     g_pSqlPassword = register_cvar("cod_sql_password", "");
@@ -125,7 +130,7 @@ LoadPlayerProfile(id)
 
     new authid[40], nickname[64], safeAuth[96], safeName[128], query[512], data[1];
     get_user_authid(id, authid, charsmax(authid));
-    if (!authid[0] || equali(authid, "STEAM_ID_PENDING") || equali(authid, "VALVE_ID_PENDING"))
+    if (!COD_IsPersistentSteamId(authid))
         return;
 
     get_user_name(id, nickname, charsmax(nickname));
@@ -218,11 +223,15 @@ public Event_DeathMsg()
     new victim = read_data(2);
     new headshot = read_data(3);
 
-    if (killer < 1 || killer > MAX_PLAYERS || killer == victim
-        || !is_user_connected(killer) || !g_bProfileLoaded[killer])
+    new bool:validKill = (killer >= 1 && killer <= MAX_PLAYERS && killer != victim
+        && is_user_connected(killer) && g_bProfileLoaded[killer]);
+
+    // Gdy przełącznik jest wyłączony, funkcja zwraca 0 i nic nie jest zapisywane.
+    new amount = COD_AuraRewardForDeath(get_pcvar_num(g_pKillRewards) != 0, headshot != 0, validKill);
+    if (amount <= 0)
         return;
 
-    QueueAuraTransaction(killer, headshot ? 2 : 1, headshot ? "headshot" : "kill");
+    QueueAuraTransaction(killer, amount, headshot ? "headshot" : "kill");
 }
 
 public OnAuraTransaction(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)

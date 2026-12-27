@@ -29,6 +29,94 @@ stock bool:COD_IsBulletDamage(damagebits)
     return (damagebits & COD_DMG_BULLET) != 0;
 }
 
+// Nagrody AURA za zabójstwo i headshot. TYMCZASOWE, niezatwierdzone wartości przeniesione
+// z cod_storage.sma. Naliczanie jest domyślnie wyłączone (cvar cod_aura_kill_rewards 0).
+#define COD_TEMP_AURA_KILL 1
+#define COD_TEMP_AURA_HEADSHOT 2
+
+// Ile AURA przyznać za zdarzenie śmierci. Zero, jeśli przełącznik jest wyłączony
+// albo zdarzenie nie jest prawidłowym zabójstwem (np. samobójstwo, zabójca offline).
+// Nie dotyczy operacji ręcznych (Native_AddAura), które mają własną ścieżkę.
+stock COD_AuraRewardForDeath(bool:rewardsEnabled, bool:headshot, bool:validKill)
+{
+    if (!rewardsEnabled || !validKill)
+    {
+        return 0;
+    }
+
+    return headshot ? COD_TEMP_AURA_HEADSHOT : COD_TEMP_AURA_KILL;
+}
+
+// Czy tekst zaczyna się od prefiksu (bez funkcji łańcuchowych, żeby działało w testach).
+stock bool:COD_StartsWith(const text[], const prefix[])
+{
+    new i = 0;
+    while (prefix[i] != 0)
+    {
+        if (text[i] != prefix[i])
+        {
+            return false;
+        }
+        i++;
+    }
+    return true;
+}
+
+// Czy SteamID nadaje się do trwałego profilu. Odrzucamy identyfikatory, które nie są unikalne
+// (LAN, boty, HLTV) i tymczasowe (PENDING), bo wiele osób dzieliłoby wtedy jeden profil.
+stock bool:COD_IsPersistentSteamId(const authid[])
+{
+    // Prefiksy budowane znak po znaku: literały tekstowe i inicjalizatory tablic
+    // są pakowane inaczej przez pawncc i amxxpc.
+    new prefixLan[10];
+    prefixLan[0] = 'S';
+    prefixLan[1] = 'T';
+    prefixLan[2] = 'E';
+    prefixLan[3] = 'A';
+    prefixLan[4] = 'M';
+    prefixLan[5] = '_';
+    prefixLan[6] = 'I';
+    prefixLan[7] = 'D';
+    prefixLan[8] = '_';
+    prefixLan[9] = 0;
+    new prefixBot[4];
+    prefixBot[0] = 'B';
+    prefixBot[1] = 'O';
+    prefixBot[2] = 'T';
+    prefixBot[3] = 0;
+    new prefixHltv[5];
+    prefixHltv[0] = 'H';
+    prefixHltv[1] = 'L';
+    prefixHltv[2] = 'T';
+    prefixHltv[3] = 'V';
+    prefixHltv[4] = 0;
+    new prefixSteam[7];
+    prefixSteam[0] = 'S';
+    prefixSteam[1] = 'T';
+    prefixSteam[2] = 'E';
+    prefixSteam[3] = 'A';
+    prefixSteam[4] = 'M';
+    prefixSteam[5] = '_';
+    prefixSteam[6] = 0;
+
+    if (authid[0] == 0)
+    {
+        return false;
+    }
+
+    if (COD_StartsWith(authid, prefixLan))
+    {
+        return false;
+    }
+
+    if (COD_StartsWith(authid, prefixBot) || COD_StartsWith(authid, prefixHltv))
+    {
+        return false;
+    }
+
+    return COD_StartsWith(authid, prefixSteam);
+}
+
 // Porównanie liczb zmiennoprzecinkowych z tolerancją.
 stock bool:COD_FEqual(Float:a, Float:b)
 {

@@ -53,3 +53,10 @@ Testy logiki wykonują się już automatycznie w CI (patrz wyżej). Testy runtim
 Wyniki zapisuj z wersją AMX Mod X, ReHLDS, ReGameDLL i datą testu. Test nie jest zaliczony, dopóki nie został uruchomiony na serwerze.
 
 Przy każdym teście zapisujemy środowisko oraz dokładne wersje zależności. Nie oznaczamy testu jako zaliczonego, dopóki faktycznie nie zostanie uruchomiony.
+
+## Kategorie testów i ich ograniczenia
+
+- Runner Pawn (`tests/logic`, uruchamiany w jobie `logic-tests`): czysta logika, 62 asercje, sprawdzane przez `check_assertion_count.py`. Literały tekstowe nie są używane w testach tożsamości, bo pawncc i amxxpc pakują je inaczej.
+- Testy kompilacji (job `compile`): kompilacja `scripting/` i testów AMXX 1.10. Lokalnie amxxpc jest 32-bitowy, więc kompilacja odbywa się wyłącznie w CI.
+- Testy SQL (job `test-database`): migracje i procedura `cod_apply_aura_transaction`. Nie obejmują natywów `cod_storage`.
+- Testy wymagające serwera CS 1.6 (ReGameDLL/AMXX): nie zostały uruchomione. Wymagają dostępu do serwera.

@@ -4,6 +4,8 @@
 #include <cod_logic>
 #include <float>
 
+#define COD_TEST_COMPLETE 49374
+
 new g_iPassed = 0;
 
 // Każdy test jest asercją. Niespełniona asercja przerywa wykonanie z błędem.
@@ -113,7 +115,135 @@ main()
     Check(COD_FEqual(1.0, 1.00005), "Brzeg float: roznica ponizej tolerancji");
     Check(!COD_FEqual(1.0, 1.001), "Brzeg float: roznica powyzej tolerancji");
 
+    // Nagrody AURA za zabójstwa: przy wyłączonym przełączniku nic nie jest przyznawane.
+    Check(COD_AuraRewardForDeath(false, false, true) == 0, "AURA: wylaczony przelacznik, zwykle zabojstwo = 0");
+    Check(COD_AuraRewardForDeath(false, true, true) == 0, "AURA: wylaczony przelacznik, headshot = 0");
+    Check(COD_AuraRewardForDeath(false, false, false) == 0, "AURA: wylaczony przelacznik, nieprawidlowe zabojstwo = 0");
+    Check(COD_AuraRewardForDeath(true, false, false) == 0, "AURA: nieprawidlowe zabojstwo nie daje nagrody");
+    Check(COD_AuraRewardForDeath(true, false, true) == COD_TEMP_AURA_KILL, "AURA: wlaczony przelacznik, zabojstwo");
+    Check(COD_AuraRewardForDeath(true, true, true) == COD_TEMP_AURA_HEADSHOT, "AURA: wlaczony przelacznik, headshot");
+
+    // Tożsamość do profilu: tylko unikalne SteamID.
+    // Identyfikatory budowane znak po znaku (bez literałów tekstowych, patrz cod_logic.inc).
+    new idSteam[16];
+    idSteam[0] = 'S';
+    idSteam[1] = 'T';
+    idSteam[2] = 'E';
+    idSteam[3] = 'A';
+    idSteam[4] = 'M';
+    idSteam[5] = '_';
+    idSteam[6] = '0';
+    idSteam[7] = ':';
+    idSteam[8] = '1';
+    idSteam[9] = ':';
+    idSteam[10] = '1';
+    idSteam[11] = '2';
+    idSteam[12] = '3';
+    idSteam[13] = '4';
+    idSteam[14] = '5';
+    idSteam[15] = 0;
+    new idLan[13];
+    idLan[0] = 'S';
+    idLan[1] = 'T';
+    idLan[2] = 'E';
+    idLan[3] = 'A';
+    idLan[4] = 'M';
+    idLan[5] = '_';
+    idLan[6] = 'I';
+    idLan[7] = 'D';
+    idLan[8] = '_';
+    idLan[9] = 'L';
+    idLan[10] = 'A';
+    idLan[11] = 'N';
+    idLan[12] = 0;
+    new idPending[17];
+    idPending[0] = 'S';
+    idPending[1] = 'T';
+    idPending[2] = 'E';
+    idPending[3] = 'A';
+    idPending[4] = 'M';
+    idPending[5] = '_';
+    idPending[6] = 'I';
+    idPending[7] = 'D';
+    idPending[8] = '_';
+    idPending[9] = 'P';
+    idPending[10] = 'E';
+    idPending[11] = 'N';
+    idPending[12] = 'D';
+    idPending[13] = 'I';
+    idPending[14] = 'N';
+    idPending[15] = 'G';
+    idPending[16] = 0;
+    new idValvePending[17];
+    idValvePending[0] = 'V';
+    idValvePending[1] = 'A';
+    idValvePending[2] = 'L';
+    idValvePending[3] = 'V';
+    idValvePending[4] = 'E';
+    idValvePending[5] = '_';
+    idValvePending[6] = 'I';
+    idValvePending[7] = 'D';
+    idValvePending[8] = '_';
+    idValvePending[9] = 'P';
+    idValvePending[10] = 'E';
+    idValvePending[11] = 'N';
+    idValvePending[12] = 'D';
+    idValvePending[13] = 'I';
+    idValvePending[14] = 'N';
+    idValvePending[15] = 'G';
+    idValvePending[16] = 0;
+    new idBot[4];
+    idBot[0] = 'B';
+    idBot[1] = 'O';
+    idBot[2] = 'T';
+    idBot[3] = 0;
+    new idHltv[5];
+    idHltv[0] = 'H';
+    idHltv[1] = 'L';
+    idHltv[2] = 'T';
+    idHltv[3] = 'V';
+    idHltv[4] = 0;
+    new idEmpty[1];
+    idEmpty[0] = 0;
+    new prefSteam[7];
+    prefSteam[0] = 'S';
+    prefSteam[1] = 'T';
+    prefSteam[2] = 'E';
+    prefSteam[3] = 'A';
+    prefSteam[4] = 'M';
+    prefSteam[5] = '_';
+    prefSteam[6] = 0;
+    new textSteam[10];
+    textSteam[0] = 'S';
+    textSteam[1] = 'T';
+    textSteam[2] = 'E';
+    textSteam[3] = 'A';
+    textSteam[4] = 'M';
+    textSteam[5] = '_';
+    textSteam[6] = '0';
+    textSteam[7] = ':';
+    textSteam[8] = '1';
+    textSteam[9] = 0;
+    new textShort[5];
+    textShort[0] = 'S';
+    textShort[1] = 'T';
+    textShort[2] = 'E';
+    textShort[3] = 'A';
+    textShort[4] = 0;
+    Check(COD_IsPersistentSteamId(idSteam), "Tozsamosc: SteamID ma profil");
+    Check(!COD_IsPersistentSteamId(idLan), "Tozsamosc: LAN nie ma profilu");
+    Check(!COD_IsPersistentSteamId(idPending), "Tozsamosc: PENDING nie ma profilu");
+    Check(!COD_IsPersistentSteamId(idValvePending), "Tozsamosc: VALVE PENDING nie ma profilu");
+    Check(!COD_IsPersistentSteamId(idBot), "Tozsamosc: bot nie ma profilu");
+    Check(!COD_IsPersistentSteamId(idHltv), "Tozsamosc: HLTV nie ma profilu");
+    Check(!COD_IsPersistentSteamId(idEmpty), "Tozsamosc: pusty identyfikator nie ma profilu");
+    Check(COD_StartsWith(textSteam, prefSteam), "Prefiks: dopasowanie");
+    Check(!COD_StartsWith(textShort, prefSteam), "Prefiks: krotszy tekst nie pasuje");
+
     // Sentinel: liczba wykonanych asercji musi zgadzać się z liczbą testów.
     // Zgodność z liczbą wywołań Check() pilnuje tests/check_assertion_count.py.
-    assert g_iPassed == 47;
+    assert g_iPassed == 62;
+
+    // Znacznik ukończenia: runner przyjmuje wynik tylko wtedy, gdy main() dotarł do tego miejsca.
+    return COD_TEST_COMPLETE;
 }
