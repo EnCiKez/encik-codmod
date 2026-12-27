@@ -1,20 +1,22 @@
 # Migracje bazy danych
 
-W tym katalogu przechowujemy wersjonowane pliki migracji SQL, np. `001_initial_schema.sql`, `002_player_profiles.sql`.
+Wersjonowane migracje SQL przechowujemy wyłącznie w tym katalogu. Nie umieszczaj plików migracji bezpośrednio w `data/`, ponieważ reguła .gitignore celowo ignoruje pliki SQL w głównym katalogu danych.
 
-Migracje są częścią kodu projektu i muszą być śledzone przez Git. Nie umieszczaj plików migracji bezpośrednio w katalogu `data/`, ponieważ reguła .gitignore dla `data/*.sql` ignoruje pliki SQL na tym poziomie. Reguła nie obejmuje plików w podkatalogu `data/migrations/`.
-
-## Migracja 001
-Plik `001_initial_schema.sql` tworzy:
-- `cod_players` - stabilny profil gracza oparty na SteamID, nick i czasy aktywności;
+## Migracja 001: initial schema
+Tworzy:
+- `cod_players` - profil gracza po SteamID;
 - `cod_player_wallets` - saldo AURA i waluty premium;
-- `cod_player_stats` - podstawowe liczniki zabójstw, śmierci, headshotów i pokonanych bossów;
-- `cod_schema_migrations` - rejestr zastosowanych wersji schematu.
+- `cod_player_stats` - podstawowe liczniki;
+- `cod_schema_migrations` - rejestr schematu.
 
-Identyfikator migracji w tabeli `cod_schema_migrations` jest taki sam jak nazwa pliku bez rozszerzenia: `001_initial_schema`. Migracja aktualizuje też wcześniejszy testowy identyfikator `001_initial_player_data`, aby nie zostawić dwóch wpisów.
+## Migracja 002: AURA transactions
+Tworzy:
+- `cod_aura_transactions` - dziennik zmian salda z unikalnym `operation_id`;
+- procedurę `cod_apply_aura_transaction` - atomowe naliczanie i wydawanie AURA z blokadą wiersza portfela, kontrolą salda i obsługą ponowienia operacji.
 
-Migracja celowo nie definiuje pól EXP, poziomu ani przydzielonych punktów statystyk. Model EXP i system statystyk nadal wymagają decyzji właściciela.
+Dla MVP saldo AURA jest ograniczone do 2 147 483 647, ponieważ obecna reprezentacja w Pawn korzysta z signed 32-bit cell. Nie zwiększaj limitu, dopóki nie zostanie wdrożona i przetestowana bezpieczna reprezentacja 64-bitowa.
 
-Zalecanym silnikiem na tym etapie jest MariaDB 10.11 LTS lub nowsza. Znaczniki czasu wymagają ustawienia strefy serwera bazy na UTC (+00:00). Na obecnym etapie migrację należy zastosować ręcznie na utworzonej bazie przed uruchomieniem modułu storage. Automatyczny mechanizm wykonywania migracji zostanie dodany później.
+## Silnik i testy
+Docelowy wybór to MySQL. GitHub Actions sprawdza migracje i transakcje na MariaDB 10.11 jako teście zgodności. Nie traktujemy tego jako zmiany wyboru silnika produkcyjnego.
 
-Każda migracja powinna mieć unikalny, rosnący numer, opis, bezpieczną możliwość sprawdzenia wersji schematu i test na kopii danych. Nie umieszczaj tu danych produkcyjnych ani sekretów.
+Migracje uruchamiaj w kolejności 001, 002. Przed zastosowaniem na istniejącej bazie wykonaj kopię zapasową. Na tym etapie migracje są wykonywane ręcznie, a nie automatycznie przez plugin.
