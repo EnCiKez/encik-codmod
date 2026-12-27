@@ -6,10 +6,10 @@
 - Pawn jako język źródłowy, kompilowany do plików AMXX.
 - Kod obecnego rdzenia korzysta z callbacku client_disconnected, dlatego wymagane środowisko to AMX Mod X 1.9 lub nowsze. Wersja 1.8.3-dev również udostępnia ten callback, ale nie jest stabilną wersją docelową. AMXX 1.8.2 nie obsługuje client_disconnected. Jeśli projekt ma wspierać 1.8.2, trzeba zastosować zgodny callback client_disconnect i sprawdzić zachowanie na tej wersji.
 - Zgodność z ReHLDS i ReGameDLL zostanie sprawdzona przed wdrożeniem.
-- Wybrany silnik trwałej bazy danych: MySQL/MariaDB, z MariaDB 10.11 LTS lub nowszą jako pierwszym środowiskiem docelowym.
+- Wybrany silnik trwałej bazy danych: MySQL. MariaDB 10.11 jest środowiskiem CI do testów zgodności, a nie odrębnym wyborem produkcyjnym.
 - AMX Mod X SQLx używa stosu klienckiego, którego zgodność z domyślnym uwierzytelnianiem MySQL 8 `caching_sha2_password` nie jest jeszcze potwierdzona. Nie wdrażamy MySQL 8 bez testu połączenia na docelowym binarium i właściwego pluginu uwierzytelniania konta.
 - Połączenie pluginów AMX Mod X z bazą opieramy na module SQLx.
-- Pierwszy plugin `cod_storage.sma` wykonuje asynchroniczny test `SELECT 1`. Na tym etapie nie zapisuje jeszcze profili ani ekonomii.
+- `cod_storage.sma` asynchronicznie tworzy/odczytuje profil po SteamID, inicjalizuje portfel i udostępnia natywy odczytu oraz naliczania AURA przez procedurę transakcyjną.
 - Dane dostępowe są przekazywane przez lokalne cvars `cod_sql_*`; hasło ma flagę `FCVAR_PROTECTED` i nie trafia do repozytorium.
 - Plugin odczytuje konfigurację w `OnConfigsExecuted()`, po wykonaniu plików konfiguracyjnych serwera i mapy. Loguje niesekretne wartości diagnostyczne przed próbą połączenia.
 - Port jest przekazywany w pierwszym argumencie SQLx jako `host:port`, zgodnie z API modułu; osobny argument portu nie istnieje.
@@ -58,4 +58,4 @@ To planowany podział, a nie informacja, że wszystkie pluginy już istnieją. P
 Minimalny rdzeń powinien ładować się na czystym serwerze testowym, zgłaszać nazwę i wersję, bezpiecznie obsługiwać wejście i wyjście gracza oraz zapisywać diagnostykę. Na tym etapie nie przyznaje nagród ani EXP. Dopiero po testach dodamy profile i mechanikę TDM.
 
 ## Kompilacja
-Przed kompilacją zapisujemy dokładne wersje AMX Mod X, kompilatora, ReHLDS i ReGameDLL. Każdy plugin kompilujemy z właściwym zestawem plików include. Na serwer wdrażamy skompilowany plik AMXX, nie sam kod Pawn.
+Kompilacja CI używa AMX Mod X 1.10.0-git5491. Wersje ReHLDS i ReGameDLL należy odczytać z serwera testowego przed wdrożeniem. Każdy plugin kompilujemy z właściwym zestawem plików include. Na serwer wdrażamy skompilowany plik AMXX, nie sam kod Pawn.

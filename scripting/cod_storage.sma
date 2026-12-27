@@ -2,102 +2,111 @@
 #include <sqlx>
 
 #define PLUGIN_NAME "COD MOD - Storage"
-#define PLUGIN_VERSION "0.1.1"
+#define PLUGIN_VERSION "0.2.0"
 #define PLUGIN_AUTHOR "EnCiK"
+#define MAX_PLAYERS 32
 
 new Handle:g_hSqlTuple = Empty_Handle;
-new g_pSqlHost;
-new g_pSqlUser;
-new g_pSqlPassword;
-new g_pSqlDatabase;
-new g_pSqlPort;
+new g_pSqlHost, g_pSqlUser, g_pSqlPassword, g_pSqlDatabase, g_pSqlPort;
+new bool:g_bSqlReady;
+new bool:g_bProfileLoading[MAX_PLAYERS + 1];
+new bool:g_bProfileLoaded[MAX_PLAYERS + 1];
+new g_iPlayerId[MAX_PLAYERS + 1];
+new g_iAura[MAX_PLAYERS + 1];
+new g_iOperationCounter;
+
+public plugin_natives()
+{
+    register_native("cod_storage_is_loaded", "Native_IsLoaded");
+    register_native("cod_storage_get_aura", "Native_GetAura");
+    register_native("cod_storage_add_aura", "Native_AddAura");
+}
 
 public plugin_init()
 {
     register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
-
-    // Puste wartosci domyslne pozwalaja wykryc brak sql.cfg.
+    register_event("DeathMsg", "Event_DeathMsg", "a");
     g_pSqlHost = register_cvar("cod_sql_host", "");
     g_pSqlUser = register_cvar("cod_sql_user", "");
     g_pSqlPassword = register_cvar("cod_sql_password", "");
     g_pSqlDatabase = register_cvar("cod_sql_database", "");
     g_pSqlPort = register_cvar("cod_sql_port", "3306");
-
     set_pcvar_flags(g_pSqlPassword, FCVAR_PROTECTED);
-    log_amx("[COD MOD][SQL] Plugin magazynu danych zaladowany (v%s).", PLUGIN_VERSION);
+    log_amx("[COD MOD][SQL] Storage v%s zaladowany.", PLUGIN_VERSION);
 }
 
-// Ten forward uruchamia sie po wykonaniu server.cfg, amxx.cfg i konfiguracji mapy.
 public OnConfigsExecuted()
 {
-    new host[64];
-    new user[64];
-    new password[128];
-    new database[64];
-    new port[8];
-    new hostWithPort[96];
-    new portNumber;
-
     if (g_hSqlTuple != Empty_Handle)
-    {
-        log_amx("[COD MOD][SQL] Polaczenie zostalo juz zainicjalizowane. Pomijam ponowna inicjalizacje.");
         return;
-    }
 
+    new host[64], user[64], password[128], database[64], port[8], hostWithPort[96];
     get_pcvar_string(g_pSqlHost, host, charsmax(host));
     get_pcvar_string(g_pSqlUser, user, charsmax(user));
     get_pcvar_string(g_pSqlPassword, password, charsmax(password));
     get_pcvar_string(g_pSqlDatabase, database, charsmax(database));
     get_pcvar_string(g_pSqlPort, port, charsmax(port));
 
-    log_amx("[COD MOD][SQL] Konfiguracja odczytana: host='%s', user='%s', database='%s', port='%s', haslo=%s.",
-        host, user, database, port, password[0] ? "USTAWIONE" : "PUSTE");
-
-    if (!host[0] || !user[0] || !database[0] || !port[0])
+    if (!host[0] || !user[0] || !database[0] || !port[0] || !password[0])
     {
-        log_amx("[COD MOD][SQL] Brak wymaganych wartosci. Sprawdz, czy server.cfg wykonuje: exec sql.cfg");
+        log_amx("[COD MOD][SQL] Brak konfiguracji. Wymagane cod_sql_host/user/password/database/port.");
         return;
     }
 
-    portNumber = str_to_num(port);
+    new portNumber = str_to_num(port);
     if (portNumber < 1 || portNumber > 65535)
     {
         log_amx("[COD MOD][SQL] Nieprawidlowy port SQL: %s.", port);
         return;
     }
 
-    // SQLx odczytuje port z pierwszego argumentu w formacie host:port.
     formatex(hostWithPort, charsmax(hostWithPort), "%s:%d", host, portNumber);
     g_hSqlTuple = SQL_MakeDbTuple(hostWithPort, user, password, database, 0);
-
     if (g_hSqlTuple == Empty_Handle)
     {
-        log_amx("[COD MOD][SQL] Nie udalo sie utworzyc konfiguracji polaczenia.");
+        log_amx("[COD MOD][SQL] Nie udalo sie utworzyc konfiguracji SQLx.");
         return;
     }
 
-    if (!SQL_SetCharset(g_hSqlTuple, "utf8mb4"))
-    {
-        log_amx("[COD MOD][SQL] Ostrzezenie: nie udalo sie ustawic zestawu znakow utf8mb4.");
-    }
-
-    log_amx("[COD MOD][SQL] Wysylam test polaczenia do serwera bazy danych...");
+    SQL_SetCharset(g_hSqlTuple, "utf8mb4");
+    log_amx("[COD MOD][SQL] Testuje polaczenie z baza %s na %s:%d.", database, host, portNumber);
     SQL_ThreadQuery(g_hSqlTuple, "OnDatabasePing", "SELECT 1");
 }
 
 public OnDatabasePing(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
 {
-    if (failState == TQUERY_SUCCESS)
+    if (failState != TQUERY_SUCCESS)
     {
-        log_amx("[COD MOD][SQL] Polaczenie z baza danych dziala poprawnie.");
-    }
-    else
-    {
-        log_amx("[COD MOD][SQL] Blad polaczenia/zapytania (kod %d): %s", errorCode, error);
-        log_amx("[COD MOD][SQL] Dla MariaDB/MySQL sprawdz host, port, uprawnienia i metode uwierzytelniania konta.");
+        log_amx("[COD MOD][SQL] Blad polaczenia (%d): %s", errorCode, error);
+        return;
     }
 
-    // SQL_ThreadQuery zarzadza uchwytem zapytania. Nie zwalniamy go recznie.
+    g_bSqlReady = true;
+    log_amx("[COD MOD][SQL] Polaczenie aktywne. Uruchamiam ladowanie profili.");
+    for (new id = 1; id <= MAX_PLAYERS; id++)
+    {
+        if (is_user_connected(id) && is_user_authorized(id))
+            LoadPlayerProfile(id);
+    }
+}
+
+public client_authorized(id)
+{
+    if (g_bSqlReady)
+        LoadPlayerProfile(id);
+}
+
+public client_disconnected(id)
+{
+    if (g_bProfileLoaded[id] && g_iPlayerId[id] > 0 && g_hSqlTuple != Empty_Handle)
+    {
+        new query[192];
+        formatex(query, charsmax(query),
+            "UPDATE cod_players SET last_seen = UTC_TIMESTAMP() WHERE player_id = %d",
+            g_iPlayerId[id]);
+        SQL_ThreadQuery(g_hSqlTuple, "OnQueryNoop", query);
+    }
+    ResetPlayerData(id);
 }
 
 public plugin_end()
@@ -107,4 +116,190 @@ public plugin_end()
         SQL_FreeHandle(g_hSqlTuple);
         g_hSqlTuple = Empty_Handle;
     }
+}
+
+LoadPlayerProfile(id)
+{
+    if (!g_bSqlReady || g_bProfileLoading[id] || g_bProfileLoaded[id] || !is_user_connected(id))
+        return;
+
+    new authid[40], nickname[64], safeAuth[96], safeName[128], query[512], data[1];
+    get_user_authid(id, authid, charsmax(authid));
+    if (!authid[0] || equali(authid, "STEAM_ID_PENDING") || equali(authid, "VALVE_ID_PENDING"))
+        return;
+
+    get_user_name(id, nickname, charsmax(nickname));
+    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), authid);
+    SQL_QuoteString(Empty_Handle, safeName, charsmax(safeName), nickname);
+    formatex(query, charsmax(query),
+        "INSERT INTO cod_players (steamid, nickname, first_seen, last_seen) VALUES ('%s', '%s', UTC_TIMESTAMP(), UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE nickname = VALUES(nickname), last_seen = UTC_TIMESTAMP()",
+        safeAuth, safeName);
+
+    data[0] = get_user_userid(id);
+    g_bProfileLoading[id] = true;
+    SQL_ThreadQuery(g_hSqlTuple, "OnPlayerEnsured", query, data, sizeof data);
+}
+
+public OnPlayerEnsured(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
+{
+    new id = get_user_index(data[0]);
+    if (id < 1)
+        return;
+
+    if (failState != TQUERY_SUCCESS)
+    {
+        g_bProfileLoading[id] = false;
+        log_amx("[COD MOD][SQL] Nie udalo sie utworzyc profilu (kod %d): %s", errorCode, error);
+        return;
+    }
+
+    new authid[40], safeAuth[96], sql[512], callbackData[1];
+    get_user_authid(id, authid, charsmax(authid));
+    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), authid);
+    formatex(sql, charsmax(sql),
+        "INSERT IGNORE INTO cod_player_wallets (player_id) SELECT player_id FROM cod_players WHERE steamid = '%s'",
+        safeAuth);
+    callbackData[0] = get_user_userid(id);
+    SQL_ThreadQuery(g_hSqlTuple, "OnWalletEnsured", sql, callbackData, sizeof callbackData);
+}
+
+public OnWalletEnsured(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
+{
+    new id = get_user_index(data[0]);
+    if (id < 1)
+        return;
+
+    if (failState != TQUERY_SUCCESS)
+    {
+        g_bProfileLoading[id] = false;
+        log_amx("[COD MOD][SQL] Nie udalo sie utworzyc portfela (kod %d): %s", errorCode, error);
+        return;
+    }
+
+    new authid[40], safeAuth[96], sql[512], callbackData[1];
+    get_user_authid(id, authid, charsmax(authid));
+    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), authid);
+    formatex(sql, charsmax(sql),
+        "SELECT p.player_id, w.aura FROM cod_players p INNER JOIN cod_player_wallets w ON w.player_id = p.player_id WHERE p.steamid = '%s' LIMIT 1",
+        safeAuth);
+    callbackData[0] = get_user_userid(id);
+    SQL_ThreadQuery(g_hSqlTuple, "OnProfileLoaded", sql, callbackData, sizeof callbackData);
+}
+
+public OnProfileLoaded(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
+{
+    new id = get_user_index(data[0]);
+    if (id < 1)
+        return;
+
+    g_bProfileLoading[id] = false;
+    if (failState != TQUERY_SUCCESS)
+    {
+        log_amx("[COD MOD][SQL] Blad odczytu profilu (kod %d): %s", errorCode, error);
+        return;
+    }
+
+    if (SQL_NumResults(query) < 1)
+    {
+        log_amx("[COD MOD][SQL] Profil nie zostal znaleziony po utworzeniu.");
+        return;
+    }
+
+    SQL_ReadResult(query, 0, g_iPlayerId[id]);
+    SQL_ReadResult(query, 1, g_iAura[id]);
+    g_bProfileLoaded[id] = true;
+    log_amx("[COD MOD][SQL] Profil zaladowany: slot=%d player_id=%d AURA=%d.",
+        id, g_iPlayerId[id], g_iAura[id]);
+}
+
+public Event_DeathMsg()
+{
+    new killer = read_data(1);
+    new victim = read_data(2);
+    new headshot = read_data(3);
+
+    if (killer < 1 || killer > MAX_PLAYERS || killer == victim
+        || !is_user_connected(killer) || !g_bProfileLoaded[killer])
+        return;
+
+    QueueAuraTransaction(killer, headshot ? 2 : 1, headshot ? "headshot" : "kill");
+}
+
+public OnAuraTransaction(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
+{
+    new id = get_user_index(data[0]);
+    if (failState != TQUERY_SUCCESS)
+    {
+        log_amx("[COD MOD][AURA] Transakcja nieudana (kod %d): %s", errorCode, error);
+        return;
+    }
+
+    if (id < 1 || !g_bProfileLoaded[id])
+        return;
+
+    new status[16];
+    SQL_ReadResult(query, 0, status, charsmax(status));
+    SQL_ReadResult(query, 1, g_iAura[id]);
+    log_amx("[COD MOD][AURA] Wynik: %s, saldo=%d.", status, g_iAura[id]);
+}
+
+public OnQueryNoop(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
+{
+    if (failState != TQUERY_SUCCESS)
+        log_amx("[COD MOD][SQL] Blad zapisu diagnostycznego (kod %d): %s", errorCode, error);
+}
+
+public Native_IsLoaded(plugin, params)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS)
+        return 0;
+    return g_bProfileLoaded[id];
+}
+
+public Native_GetAura(plugin, params)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS || !g_bProfileLoaded[id])
+        return 0;
+    return g_iAura[id];
+}
+
+public Native_AddAura(plugin, params)
+{
+    new id = get_param(1), amount = get_param(2);
+    new reason[64];
+
+    if (id < 1 || id > MAX_PLAYERS || !g_bProfileLoaded[id] || amount == 0)
+        return 0;
+
+    get_string(3, reason, charsmax(reason));
+    return QueueAuraTransaction(id, amount, reason);
+}
+
+QueueAuraTransaction(id, amount, const reason[])
+{
+    new safeReason[128], operationId[64], sql[512], data[1];
+
+    if (!g_bProfileLoaded[id] || amount == 0)
+        return 0;
+
+    SQL_QuoteString(Empty_Handle, safeReason, charsmax(safeReason), reason);
+    g_iOperationCounter++;
+    formatex(operationId, charsmax(operationId), "cod-%d-%d-%d",
+        g_iPlayerId[id], get_systime(), g_iOperationCounter);
+    formatex(sql, charsmax(sql), "CALL cod_apply_aura_transaction('%s', %d, %d, '%s')",
+        operationId, g_iPlayerId[id], amount, safeReason);
+
+    data[0] = get_user_userid(id);
+    SQL_ThreadQuery(g_hSqlTuple, "OnAuraTransaction", sql, data, sizeof data);
+    return 1;
+}
+
+ResetPlayerData(id)
+{
+    g_bProfileLoading[id] = false;
+    g_bProfileLoaded[id] = false;
+    g_iPlayerId[id] = 0;
+    g_iAura[id] = 0;
 }

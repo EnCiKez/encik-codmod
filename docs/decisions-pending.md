@@ -1,7 +1,7 @@
 # Decyzje techniczne i punkty wymagające zatwierdzenia
 
 ## Decyzje zatwierdzone
-- Baza danych: MySQL.
+- Baza danych: MySQL jako silnik docelowy; MariaDB 10.11 służy do testów kompatybilności CI.\n- AMX Mod X: 1.10.0-git5491 jako wersja kompilatora i środowiska MVP.\n- AURA MVP: limit 2 147 483 647, dopóki Pawn nie otrzyma bezpiecznej reprezentacji 64-bitowej.
 - Aktywne perki: 2 dla zwykłego gracza i 3 dla VIP-a.
 
 ## Decyzje nadal otwarte

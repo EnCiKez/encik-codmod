@@ -3,19 +3,19 @@
 Autorska modyfikacja Counter-Strike 1.6 tworzona w AMX Mod X i Pawn.
 
 ## Stan projektu
-- Etap: fundamenty i pierwszy moduł połączenia z bazą
-- Wymagane środowisko dla obecnego rdzenia: AMX Mod X 1.9 lub nowszy
+- Etap: MVP storage w implementacji; profil gracza i transakcje AURA wymagają przejścia CI i testu na serwerze
+- Wymagane środowisko: AMX Mod X 1.10.0-git5491 (kompilator CI)
 - Gra: Counter-Strike 1.6
 - Główny tryb: Team Deathmatch (CT kontra TT)
 - Maksymalny poziom: 67 000
 - Główna waluta: AURA
-- Baza danych: MariaDB 10.11 LTS+ (zalecana) / MySQL 8 po teście uwierzytelniania
+- Baza danych: MySQL (wybór docelowy); MariaDB 10.11 jest używana w CI do testów zgodności
 - Aktywne perki: 2 zwykły gracz / 3 VIP
-- Model EXP: do decyzji
+- Model EXP: zamrożony, nie implementować przed osobną decyzją\n- Limit AURA MVP: 2 147 483 647, zgodny z signed 32-bit Pawn
 
 Repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacji. Mechaniki oznaczone jako nierozstrzygnięte nie mogą być wdrażane na podstawie wymyślonych wartości.
 
-## Planowane systemy
+## MVP i testy\n- Instrukcja wdrożenia i odbioru: `docs/MVP-TESTING.md`\n- Build MVP: core, storage, 3 klasy testowe i 1 perk testowy.\n\n## Planowane systemy
 - Team Deathmatch, automatyczne odradzanie i głosowanie na mapę
 - 16 klas startowych i klasa premium GOAT (katalog: `configs/classes.json`)
 - 60 perków, ekwipunek, sloty 2/3 i planowany rynek (katalog: `configs/perks.json`)
@@ -46,7 +46,7 @@ Repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacj
 7. Każdy plugin testujemy przed uruchomieniem na serwerze produkcyjnym.
 
 ## Środowisko
-Docelowo używamy AMX Mod X i języka Pawn. Wymagany jest moduł SQLx. Dokładne wersje AMX Mod X, kompilatora, ReHLDS i ReGameDLL ustalimy przed pierwszą kompilacją produkcyjną.
+Używamy AMX Mod X 1.10.0-git5491 i modułu SQLx. Wersje ReHLDS i ReGameDLL muszą zostać odczytane i potwierdzone na docelowym serwerze przed wdrożeniem.
 
 ## Aktualny stan
-W repozytorium znajduje się cod_core.sma oraz pierwszy cod_storage.sma. Moduł storage wykonuje asynchroniczny test połączenia z bazą przez SQLx; nie zapisuje jeszcze profili ani ekonomii. Pierwsza migracja tworzy tabele graczy, portfeli i podstawowych statystyk. Kod nie został jeszcze skompilowany ani uruchomiony na serwerze gry. Serwer gry nie został zainstalowany.
+`cod_storage.sma` implementuje asynchroniczne tworzenie i odczyt profilu po SteamID oraz natywy odczytu i naliczania AURA przez procedurę transakcyjną. Migracje 001 i 002 tworzą schemat profilu i portfela. Kod wymaga zielonego CI oraz testu integracyjnego na serwerze gry. Nie oznacza to jeszcze kompletnego moda.
