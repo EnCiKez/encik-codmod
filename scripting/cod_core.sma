@@ -23,6 +23,7 @@ new g_iJumpsUsed[MAX_PLAYERS + 1];
 // Stan rundy i mapy: odradzanie jest dozwolone tylko w trakcie rundy.
 new bool:g_bRoundEnded;
 new bool:g_bMapEnding;
+new g_pRoundInfinite;
 
 public plugin_natives()
 {
@@ -39,6 +40,19 @@ public plugin_init()
 
     register_logevent("OnRoundEnd", 2, "1=Round_End");
     register_logevent("OnRoundStart", 2, "1=Round_Start");
+
+    // ReGameDLL_CS: TDM nie może kończyć rundy po czasie, bombie, hostach ani wybiciu drużyny.
+    // Wartość 1 blokuje wszystkie warunki końca rundy. Wymagany ReGameDLL_CS.
+    g_pRoundInfinite = get_cvar_pointer("mp_round_infinite");
+    if (g_pRoundInfinite)
+    {
+        set_pcvar_num(g_pRoundInfinite, 1);
+        log_amx("[COD MOD] TDM: mp_round_infinite ustawiono na 1 (rundy nie koncza sie automatycznie).");
+    }
+    else
+    {
+        log_amx("[COD MOD][BLAD] Brak cvara mp_round_infinite. TDM wymaga ReGameDLL_CS; sprawdz GameDLL.");
+    }
 
     log_amx("[COD MOD] Uruchomiono wersje %s (TDM, Double Jump, respawn).", PLUGIN_VERSION);
 }
