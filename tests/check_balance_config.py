@@ -27,6 +27,12 @@ def main():
     goat = next((c for c in CLASSES.get("premium_classes", []) if c["id"] == "goat"), None)
     if not goat or goat["bonuses"] != {"damage_pct": 10, "health_pct": 10, "headshot_damage_pct": 5}:
         errors.append("GOAT nie odpowiada profilowi TDM v1.")
+    sigma = next((c for c in CLASSES["classes"] if c["id"] == "sigma_male"), {})
+    six_seven = next((c for c in CLASSES["classes"] if c["id"] == "six_seven"), {})
+    if sigma.get("effects", {}).get("instant_kill_chance") != {"denominator": 15, "weapon": "weapon_awp"}:
+        errors.append("SIGMA MALE musi miec AWP 1/15.")
+    if six_seven.get("effects", {}).get("instant_kill_chance") != {"denominator": 20, "weapon": "weapon_m4a1"}:
+        errors.append("SIX SEVEN musi miec M4A1 1/20.")
     profile = PERKS.get("balance_profile", {})
     if profile.get("id") != "encik_tdm_v1": errors.append("Brak profilu encik_tdm_v1.")
     if profile.get("status") != "target_caps_not_yet_enforced_by_runtime": errors.append("Nieprawidlowy status limitow runtime.")

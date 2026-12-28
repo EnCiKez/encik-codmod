@@ -16,6 +16,14 @@ Na docelowej bazie MariaDB/MySQL migracje wykonuje się w kolejności:
 
 Przed migracjami wykonaj kopię zapasową bazy. Nie uruchamiaj migracji na produkcyjnej bazie bez sprawdzenia jej aktualnego stanu i tabel `cod_schema_migrations`.
 
+## Runtime walki 1/X
+
+W `cod_combat.sma` działa jeden wspólny `Ham_TraceAttack` dla szans klas i perków. Aktualne efekty klas: SIGMA MALE AWP 1/15, SIX SEVEN M4A1 1/20. Testowe perki: VETERAN INSTINCT M4A1 1/14 i AWP EXECUTION AWP 1/10. Przy jednym trafieniu wykonywany jest jeden rzut. Jeśli klasa i perk mają efekt na tę samą broń, stosowana jest lepsza pojedyncza szansa (mniejszy mianownik), bez dodawania dwóch rzutów. Efekt zadaje śmiertelne obrażenia przez standardową ścieżkę trafienia, z uwzględnieniem zapasu na pancerz i wysokie HP.
+
+Kolejność pluginów: `cod_core.amxx`, `cod_storage.amxx`, `cod_classes.amxx`, `cod_perks.amxx`, `cod_combat.amxx`. `cod_combat.amxx` musi być po klasach i perkach, ponieważ korzysta z ich natywów.
+
+**Ograniczenie:** menu perków jest na razie testowym wyborem dwóch slotów w pamięci. Nie zapisuje ekwipunku do SQL i nie jest jeszcze połączone z dropem, sklepem ani skrzynkami.
+
 ## Ważne: status runtime AMXX
 
 Repozytorium zawiera na ten moment fundament `cod_core.sma` i test połączenia SQLx w `cod_storage.sma`. Nie zawiera jeszcze kompletnego pluginu Pawn, który:

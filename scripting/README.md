@@ -18,6 +18,7 @@ cod_core.amxx
 cod_storage.amxx
 cod_classes.amxx
 cod_perks.amxx
+cod_combat.amxx
 ```
 
 ## Natywy storage

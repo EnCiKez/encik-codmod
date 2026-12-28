@@ -101,6 +101,12 @@
       "bonuses": {
         "weapon_damage_pct": 7,
         "scope_speed_pct": 8
+      },
+      "effects": {
+        "instant_kill_chance": {
+          "denominator": 15,
+          "weapon": "weapon_awp"
+        }
       }
     },
     {
@@ -198,6 +204,12 @@
         "health_pct": 7,
         "damage_pct": 4,
         "speed_pct": 3
+      },
+      "effects": {
+        "instant_kill_chance": {
+          "denominator": 20,
+          "weapon": "weapon_m4a1"
+        }
       }
     }
   ],

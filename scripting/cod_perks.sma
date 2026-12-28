@@ -36,6 +36,11 @@ public client_disconnected(id)
     ResetPerks(id);
 }
 
+CountActivePerks(id)
+{
+    return (g_bM4Execution[id] ? 1 : 0) + (g_bAwpExecution[id] ? 1 : 0) + (g_bMemeArmor[id] ? 1 : 0);
+}
+
 ResetPerks(id)
 {
     g_bM4Execution[id] = false;
@@ -67,7 +72,22 @@ public HandlePerkMenu(id, menu, item)
 
     new info[4], access, callback;
     menu_item_getinfo(menu, item, access, info, charsmax(info), _, _, callback);
-    switch (str_to_num(info))
+    new selected = str_to_num(info);
+    new bool:wasActive;
+    switch (selected)
+    {
+        case PERK_M4A1_EXECUTION: wasActive = g_bM4Execution[id];
+        case PERK_AWP_EXECUTION: wasActive = g_bAwpExecution[id];
+        case 2: wasActive = g_bMemeArmor[id];
+    }
+    if (!wasActive && CountActivePerks(id) >= 2)
+    {
+        client_print(id, print_chat, "[COD MOD] Masz juz zajete 2 sloty perkow.");
+        menu_destroy(menu);
+        CmdPerkMenu(id);
+        return PLUGIN_HANDLED;
+    }
+    switch (selected)
     {
         case PERK_M4A1_EXECUTION: g_bM4Execution[id] = !g_bM4Execution[id];
         case PERK_AWP_EXECUTION: g_bAwpExecution[id] = !g_bAwpExecution[id];
