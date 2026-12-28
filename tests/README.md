@@ -24,7 +24,6 @@ Każdy podsystem musi przejść powtarzalne testy, zanim zostanie włączony na 
 - Atomowość zakupów za AURĘ i obsługa braku środków.
 - Własność perków, blokada wielokrotnego wystawienia i transfer na rynku.
 - Blokowanie stawek gildii, trwałość postępu AURA WAR i pojedyncza wypłata.
-- Przypisywanie obrażeń bossowi i ochrona przed podwójną nagrodą.
 - Zapis wyniku Lucky Wheel i zużycie dokładnie jednego żetonu na losowanie.
 - Uprawnienia VIP i wyposażenie po odrodzeniu.
 - Kontrola uprawnień właściciela i zapis działań w dzienniku.
@@ -56,7 +55,7 @@ Przy każdym teście zapisujemy środowisko oraz dokładne wersje zależności. 
 
 ## Kategorie testów i ich ograniczenia
 
-- Runner Pawn (`tests/logic`, uruchamiany w jobie `logic-tests`): czysta logika, 62 asercje, sprawdzane przez `check_assertion_count.py`. Literały tekstowe nie są używane w testach tożsamości, bo pawncc i amxxpc pakują je inaczej.
+- Runner Pawn (`tests/logic`, uruchamiany w jobie `logic-tests`): czysta logika, 64 asercje, sprawdzane przez `check_assertion_count.py`. Literały tekstowe nie są używane w testach tożsamości, bo pawncc i amxxpc pakują je inaczej.
 - Testy kompilacji (job `compile`): kompilacja `scripting/` i testów AMXX 1.10. Lokalnie amxxpc jest 32-bitowy, więc kompilacja odbywa się wyłącznie w CI.
 - Testy SQL (job `test-database`): migracje i procedura `cod_apply_aura_transaction`. Nie obejmują natywów `cod_storage`.
 - Testy wymagające serwera CS 1.6 (ReGameDLL/AMXX): nie zostały uruchomione. Wymagają dostępu do serwera.
