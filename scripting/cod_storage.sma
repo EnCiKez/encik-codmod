@@ -153,7 +153,7 @@ GetSessionSlot(const data[])
         return 0;
 
     new authid[40];
-    new bool:connected = is_user_connected(id);
+    new bool:connected = bool:is_user_connected(id);
     get_user_authid(id, authid, charsmax(authid));
     new bool:sameAuth = COD_SameAuthId(authid, g_sSessionAuth[id]);
     if (!COD_SessionIsCurrent(g_iSession[id], data[1], connected, sameAuth))
