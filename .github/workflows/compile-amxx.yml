@@ -67,6 +67,8 @@ jobs:
 
       - name: Check class bonuses against configs
         run: python3 tests/check_class_bonuses.py
+      - name: Check persistent class selection
+        run: python3 tests/check_class_persistence.py
       - name: Check class/perk balance profile
         run: python3 tests/check_balance_config.py
       - name: Check TDM respawn lifecycle

@@ -5,6 +5,7 @@
 #include <cstrike>
 #include <cod_core>
 #include <cod_logic>
+#include <cod_storage>
 
 #define PLUGIN_NAME "COD MOD - Classes"
 #define PLUGIN_VERSION "0.2.1"
@@ -103,6 +104,8 @@ bool:SetSelectedClass(id, classId)
         return false;
     }
 
+    if (!cod_storage_is_loaded(id) || !cod_storage_set_pending_class(id, classId))
+        return false;
     g_iSelectedClass[id] = classId;
     return true;
 }
@@ -158,6 +161,10 @@ public HandleClassMenu(id, menu, item)
     {
         client_print(id, print_chat, "^4[COD MOD]^1 Klasa ^3GOAT^1 bedzie dostepna po wdrozeniu zakupow premium.");
     }
+    else if (!cod_storage_is_loaded(id))
+    {
+        client_print(id, print_chat, "^4[COD MOD]^1 Profil jest jeszcze ladowany. Sprobuj ponownie za chwile.");
+    }
     else if (SetSelectedClass(id, classId))
     {
         client_print(id, print_chat,
@@ -177,8 +184,13 @@ public OnPlayerSpawn(id)
         return;
     }
 
+    new storedClass = cod_storage_get_selected_class(id);
+    if (storedClass >= 0 && storedClass < PREMIUM_GOAT)
+        g_iSelectedClass[id] = storedClass;
     g_iActiveClass[id] = g_iSelectedClass[id];
     new classId = g_iActiveClass[id];
+    if (cod_storage_is_loaded(id))
+        cod_storage_commit_pending_class(id);
 
     // Nowe odrodzenie zaczyna prędkość od świeżej bazy silnika.
     g_flSpeedApplied[id] = 0.0;

@@ -14,6 +14,8 @@ new bool:g_bProfileLoading[MAX_PLAYERS + 1];
 new bool:g_bProfileLoaded[MAX_PLAYERS + 1];
 new g_iPlayerId[MAX_PLAYERS + 1];
 new g_iAura[MAX_PLAYERS + 1];
+new g_iStoredActiveClass[MAX_PLAYERS + 1];
+new g_iStoredPendingClass[MAX_PLAYERS + 1];
 new g_iOperationCounter;
 // Sesja slotu: identyfikator nadawany przy autoryzacji, z zapisanym authid.
 // Callbacki SQL księgują wynik tylko dla bieżącej sesji (GetSessionSlot).
@@ -27,6 +29,9 @@ public plugin_natives()
     register_native("cod_storage_is_loaded", "Native_IsLoaded");
     register_native("cod_storage_get_aura", "Native_GetAura");
     register_native("cod_storage_add_aura", "Native_AddAura");
+    register_native("cod_storage_get_selected_class", "Native_GetSelectedClass");
+    register_native("cod_storage_set_pending_class", "Native_SetPendingClass");
+    register_native("cod_storage_commit_pending_class", "Native_CommitPendingClass");
 }
 
 public plugin_init()
@@ -219,7 +224,28 @@ public OnWalletEnsured(failState, Handle:query, error[], errorCode, data[], data
     new safeAuth[96], sql[512], callbackData[2];
     SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), g_sSessionAuth[id]);
     formatex(sql, charsmax(sql),
-        "SELECT p.player_id, w.aura FROM cod_players p INNER JOIN cod_player_wallets w ON w.player_id = p.player_id WHERE p.steamid = '%s' LIMIT 1",
+        "INSERT IGNORE INTO cod_player_loadouts (player_id) SELECT player_id FROM cod_players WHERE steamid = '%s'",
+        safeAuth);
+    callbackData[0] = data[0];
+    callbackData[1] = data[1];
+    SQL_ThreadQuery(g_hSqlTuple, "OnLoadoutEnsured", sql, callbackData, sizeof callbackData);
+}
+
+public OnLoadoutEnsured(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
+{
+    new id = GetSessionSlot(data);
+    if (id < 1)
+        return;
+    if (failState != TQUERY_SUCCESS)
+    {
+        g_bProfileLoading[id] = false;
+        log_amx("[COD MOD][SQL] Nie udalo sie utworzyc loadoutu (kod %d): %s", errorCode, error);
+        return;
+    }
+    new safeAuth[96], sql[768], callbackData[2];
+    SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), g_sSessionAuth[id]);
+    formatex(sql, charsmax(sql),
+        "SELECT p.player_id, w.aura, l.active_class_id, l.pending_class_id FROM cod_players p INNER JOIN cod_player_wallets w ON w.player_id = p.player_id INNER JOIN cod_player_loadouts l ON l.player_id = p.player_id WHERE p.steamid = '%s' LIMIT 1",
         safeAuth);
     callbackData[0] = data[0];
     callbackData[1] = data[1];
@@ -247,6 +273,22 @@ public OnProfileLoaded(failState, Handle:query, error[], errorCode, data[], data
 
     SQL_ReadResult(query, 0, g_iPlayerId[id]);
     SQL_ReadResult(query, 1, g_iAura[id]);
+    new classKey[48];
+    SQL_ReadResult(query, 2, classKey, charsmax(classKey));
+    g_iStoredActiveClass[id] = COD_ClassIdFromKey(classKey);
+    if (SQL_IsNull(query, 3))
+    {
+        g_iStoredPendingClass[id] = -1;
+    }
+    else
+    {
+        SQL_ReadResult(query, 3, classKey, charsmax(classKey));
+        g_iStoredPendingClass[id] = COD_ClassIdFromKey(classKey);
+    }
+    if (g_iStoredActiveClass[id] < 0)
+        g_iStoredActiveClass[id] = 0;
+    if (g_iStoredPendingClass[id] < 0)
+        g_iStoredPendingClass[id] = -1;
     g_bProfileLoaded[id] = true;
     log_amx("[COD MOD][SQL] Profil zaladowany: slot=%d player_id=%d AURA=%d.",
         id, g_iPlayerId[id], g_iAura[id]);
@@ -299,6 +341,68 @@ public OnQueryNoop(failState, Handle:query, error[], errorCode, data[], dataSize
 {
     if (failState != TQUERY_SUCCESS)
         log_amx("[COD MOD][SQL] Blad zapisu diagnostycznego (kod %d): %s", errorCode, error);
+}
+
+public Native_GetSelectedClass(plugin, params)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS || !g_bProfileLoaded[id])
+        return -1;
+    return g_iStoredPendingClass[id] >= 0 ? g_iStoredPendingClass[id] : g_iStoredActiveClass[id];
+}
+
+public Native_SetPendingClass(plugin, params)
+{
+    new id = get_param(1), classId = get_param(2);
+    if (id < 1 || id > MAX_PLAYERS || !g_bProfileLoaded[id] || classId < 0 || classId >= 16)
+        return 0;
+    new classKey[48], sql[256], data[2];
+    COD_ClassKey(classId, classKey, charsmax(classKey));
+    formatex(sql, charsmax(sql), "UPDATE cod_player_loadouts SET pending_class_id = '%s' WHERE player_id = %d", classKey, g_iPlayerId[id]);
+    data[0] = get_user_userid(id);
+    data[1] = g_iSession[id];
+    g_iStoredPendingClass[id] = classId;
+    SQL_ThreadQuery(g_hSqlTuple, "OnClassWrite", sql, data, sizeof data);
+    return 1;
+}
+
+public Native_CommitPendingClass(plugin, params)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS || !g_bProfileLoaded[id] || g_iStoredPendingClass[id] < 0)
+        return 0;
+    new sql[256], data[2];
+    formatex(sql, charsmax(sql), "UPDATE cod_player_loadouts SET active_class_id = pending_class_id, pending_class_id = NULL WHERE player_id = %d AND pending_class_id IS NOT NULL", g_iPlayerId[id]);
+    data[0] = get_user_userid(id);
+    data[1] = g_iSession[id];
+    g_iStoredActiveClass[id] = g_iStoredPendingClass[id];
+    g_iStoredPendingClass[id] = -1;
+    SQL_ThreadQuery(g_hSqlTuple, "OnClassWrite", sql, data, sizeof data);
+    return 1;
+}
+
+public OnClassWrite(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
+{
+    if (failState != TQUERY_SUCCESS)
+        log_amx("[COD MOD][SQL] Blad zapisu wyboru klasy (kod %d): %s", errorCode, error);
+}
+
+COD_ClassIdFromKey(const key[])
+{
+    new const keys[][] = {"rizzler", "skibidi", "sigma", "npc", "gyatt", "goofy", "fanum", "sigma_male", "rizz_god", "ohio", "gigachad", "delulu", "mewing", "yapper", "bro_cooked", "six_seven"};
+    for (new i = 0; i < sizeof keys; i++)
+        if (equali(key, keys[i]))
+            return i;
+    return -1;
+}
+
+COD_ClassKey(classId, key[], len)
+{
+    new const keys[][] = {"rizzler", "skibidi", "sigma", "npc", "gyatt", "goofy", "fanum", "sigma_male", "rizz_god", "ohio", "gigachad", "delulu", "mewing", "yapper", "bro_cooked", "six_seven"};
+    if (classId < 0 || classId >= sizeof keys)
+        copy(key, len, "rizzler");
+    else
+        copy(key, len, keys[classId]);
 }
 
 public Native_IsLoaded(plugin, params)
@@ -355,6 +459,8 @@ ResetPlayerData(id)
     g_bProfileLoaded[id] = false;
     g_iPlayerId[id] = 0;
     g_iAura[id] = 0;
+    g_iStoredActiveClass[id] = 0;
+    g_iStoredPendingClass[id] = -1;
     // Koniec sesji: callbacki z tą sesją przestają być ważne.
     g_iSession[id] = 0;
     g_sSessionAuth[id][0] = 0;
