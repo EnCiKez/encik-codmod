@@ -23,11 +23,11 @@ Pola w tej chwili: wdrożone 5 z 17 (`health_pct`, `damage_pct`, `speed_pct`, `h
 
 | # | Pole | Klasa | Wartość z JSON | Status | Plik obsługujący | Sposób testowania |
 |---|---|---|---|---|---|---|
-| 1 | `damage_pct` | RIZZLER | 8 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
+| 1 | `damage_pct` | RIZZLER | 8 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), cod_combat.sma: OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 2 | `headshot_aura_pct` | RIZZLER | 5 | Zablokowane: wymaga nagród AURA w grze | brak; projekt w docs/aura-rewards-design.md | po wdrożeniu nagród AURA |
 | 3 | `speed_pct` | SKIBIDI | 7 | Wdrożone | scripting/cod_classes.sma: OnResetMaxSpeed (COD_ComputeMaxSpeed) | Test logiki prędkości bez kumulacji; w grze: runtime |
 | 4 | `reload_pct` | SKIBIDI | 8 | Wymaga decyzji: znaczenie procentu niejasne | brak | propozycja w docs/class-bonus-proposals.md |
-| 5 | `damage_pct` | SIGMA | 5 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
+| 5 | `damage_pct` | SIGMA | 5 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), cod_combat.sma: OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 6 | `armor_pct` | SIGMA | 8 | Wstrzymane: wymaga osobnego zatwierdzenia właściciela | brak (celowo) | brak; nie wdrażać przed zatwierdzeniem |
 | 7 | `health_pct` | NPC | 12 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
 | 8 | `damage_close_pct` | GYATT | 10 | Wymaga decyzji: brak progu odległości | brak | propozycja w docs/class-bonus-proposals.md |
@@ -42,19 +42,19 @@ Pola w tej chwili: wdrożone 5 z 17 (`health_pct`, `damage_pct`, `speed_pct`, `h
 | 17 | `health_pct` | OHIO FINAL BOSS | 20 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
 | 18 | `speed_pct` | OHIO FINAL BOSS | -4 | Wdrożone | scripting/cod_classes.sma: OnResetMaxSpeed (COD_ComputeMaxSpeed) | Test logiki prędkości bez kumulacji; w grze: runtime |
 | 19 | `health_pct` | GIGACHAD | 10 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
-| 20 | `damage_pct` | GIGACHAD | 6 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
+| 20 | `damage_pct` | GIGACHAD | 6 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), cod_combat.sma: OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 21 | `critical_chance_pct` | DELULU | 4 | Wymaga decyzji: system krytyków niezdefiniowany | brak | propozycja w docs/class-bonus-proposals.md |
 | 22 | `critical_damage_pct` | DELULU | 35 | Wymaga decyzji: system krytyków niezdefiniowany | brak | propozycja w docs/class-bonus-proposals.md |
-| 23 | `damage_pct` | MEWING | 4 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
+| 23 | `damage_pct` | MEWING | 4 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), cod_combat.sma: OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 24 | `accuracy_pct` | MEWING | 10 | Wymaga decyzji: mechanika rozrzutu niejasna | brak | propozycja w docs/class-bonus-proposals.md |
 | 25 | `assist_aura_pct` | YAPPER | 20 | Zablokowane: wymaga asyst i nagród AURA | brak; projekt w docs/aura-rewards-design.md | po wdrożeniu asyst i AURA |
 | 26 | `reload_pct` | YAPPER | 5 | Wymaga decyzji: znaczenie procentu niejasne | brak | propozycja w docs/class-bonus-proposals.md |
 | 27 | `armor_penetration_pct` | BRO IS COOKED | 10 | Zablokowane: wymaga systemu pancerza (wstrzymanego) | brak | po zatwierdzeniu pancerza |
-| 28 | `damage_pct` | BRO IS COOKED | 3 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
+| 28 | `damage_pct` | BRO IS COOKED | 3 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), cod_combat.sma: OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 29 | `health_pct` | SIX SEVEN | 7 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
-| 30 | `damage_pct` | SIX SEVEN | 4 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
+| 30 | `damage_pct` | SIX SEVEN | 4 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), cod_combat.sma: OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 31 | `speed_pct` | SIX SEVEN | 3 | Wdrożone | scripting/cod_classes.sma: OnResetMaxSpeed (COD_ComputeMaxSpeed) | Test logiki prędkości bez kumulacji; w grze: runtime |
-| 32 | `damage_pct` | GOAT | 10 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
+| 32 | `damage_pct` | GOAT | 10 | Wdrożone | scripting/cod_classes.sma: OnTraceAttack (pociski), cod_combat.sma: OnTakeDamage (niepociskowe) | Test logiki COD_ScaleDamage; w grze: runtime, ten sam strzał z bonusem i bez |
 | 33 | `health_pct` | GOAT | 10 | Wdrożone | scripting/cod_classes.sma: OnPlayerSpawn (COD_HealthForPct) | Test logiki HP (test_cod_logic); w grze: runtime, spawn z HP |
 | 34 | `headshot_damage_pct` | GOAT | 5 | Wdrożone (poprawione w tej turze) | scripting/cod_classes.sma: OnTraceAttack, COD_DamagePctTotal | Test logiki COD_DamagePctTotal i COD_HeadshotBonusApplies (wykonywany w CI); w grze: runtime, trafienie w głowę, w korpus i nożem |
 

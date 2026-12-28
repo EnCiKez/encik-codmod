@@ -21,6 +21,18 @@ main()
     Check(!COD_KillChanceTriggered(0, 1), "Brak szansy nie aktywuje efektu");
     Check(!COD_KillChanceTriggered(14, 0), "Rzut poza zakresem odrzucony");
     Check(!COD_KillChanceTriggered(14, 15), "Rzut ponad mianownik odrzucony");
-    assert g_iPassed == 12;
+    Check(COD_CapDamagePct(40, false) == 25, "Limit obrazen");
+    Check(COD_CapDamagePct(40, true) == 30, "Limit headshot");
+    Check(COD_CapReductionPct(40) == 25, "Limit redukcji");
+    Check(COD_CapReductionPct(-5) == 0, "Redukcja nie jest ujemna");
+    Check(COD_CapHealthPct(28) == 20, "Limit HP");
+    Check(COD_CapHealthPct(-4) == -4, "Kara HP zostaje");
+    Check(COD_CapSpeedPct(13) == 12, "Limit predkosci");
+    Check(COD_CapSpeedPct(-4) == -4, "Spowolnienie zostaje");
+    Check(COD_PerkSlots(false) == 2, "Gracz ma 2 sloty");
+    Check(COD_PerkSlots(true) == 3, "VIP ma 3 sloty");
+    Check(COD_IsBelowHpPct(29, 100, 30), "29 ze 100 to ponizej 30%");
+    Check(!COD_IsBelowHpPct(36, 120, 30), "36 ze 120 to rowno 30%");
+    assert g_iPassed == 24;
     return COD_TEST_COMPLETE;
 }

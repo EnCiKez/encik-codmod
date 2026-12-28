@@ -112,9 +112,9 @@ def check_consistency(data, source, combat_source, errors):
     must = {
         "GOAT zablokowany do wyboru": r"classId\s*>=\s*PREMIUM_GOAT",
         "aktywna klasa z wybranej dopiero przy spawnie": r"g_iActiveClass\[id\]\s*=\s*g_iSelectedClass\[id\]",
-        "Double Jump dla każdej klasy przy spawnie": r"cod_set_extra_jumps\(id,\s*1\)",
+        "Double Jump dla każdej klasy przy spawnie": r"cod_set_extra_jumps\(id,\s*1 \+ cod_perks_get_effect\(id, EFFECT_EXTRA_JUMP\)\)",
         "strip broni przy spawnie": r"strip_user_weapons\(id\)",
-        "HP z tabeli klasy przy spawnie": r"set_user_health\(id,\s*COD_HealthForPct\(g_iClassHealthPct\[classId\]\)\)",
+        "HP z tabeli klasy przy spawnie": r"g_iClassHealthPct\[classId\][\s\S]*?COD_HealthForPct\(COD_CapHealthPct\(healthPct\)\)[\s\S]*?set_user_health\(id,\s*g_iMaxHealth\[id\]\)",
         "reset klasy przy połączeniu": r"public client_putinserver\(id\)[\s\S]*?g_iActiveClass\[id\]\s*=\s*0",
         "reset klasy przy rozłączeniu": r"public client_disconnected\(id\)[\s\S]*?g_iActiveClass\[id\]\s*=\s*0",
         "reset prędkości przy spawnie": r"g_flSpeedApplied\[id\]\s*=\s*0\.0;\s*g_flSpeedBase\[id\]\s*=\s*0\.0;",
