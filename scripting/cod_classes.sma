@@ -6,6 +6,7 @@
 #include <cod_core>
 #include <cod_logic>
 #include <cod_storage>
+#include <cod_perks>
 
 #define PLUGIN_NAME "COD MOD - Classes"
 #define PLUGIN_VERSION "0.2.1"
@@ -54,6 +55,7 @@ new const g_iClassWeaponDmgPct[CLASS_COUNT] = {
 // Klasa wybrana w menu (zmiana dopiero po respawnie) i klasa aktywna (stosowana w grze).
 new g_iSelectedClass[MAX_PLAYERS + 1];
 new g_iActiveClass[MAX_PLAYERS + 1];
+new g_iMaxHealth[MAX_PLAYERS + 1];
 
 
 // Stan prędkości: ostatnio ustawiona wartość i zapamiętana baza, żeby bonus się nie kumulował.
@@ -64,6 +66,7 @@ public plugin_natives()
 {
     register_native("cod_get_selected_class", "NativeGetSelectedClass");
     register_native("cod_get_active_class", "NativeGetActiveClass");
+    register_native("cod_classes_get_max_health", "NativeGetMaxHealth");
     register_native("cod_set_selected_class", "NativeSetSelectedClass");
     register_native("cod_classes_get_kill_chance", "NativeGetKillChance");
     register_native("cod_classes_get_damage_pct", "NativeGetDamagePct");
@@ -77,7 +80,6 @@ public plugin_init()
     register_clcmd("say_team /class", "CmdClassMenu");
 
     RegisterHam(Ham_Spawn, "player", "OnPlayerSpawn", 1);
-    RegisterHam(Ham_TakeDamage, "player", "OnTakeDamage");
     RegisterHam(Ham_CS_Player_ResetMaxSpeed, "player", "OnResetMaxSpeed", 1);
 }
 
@@ -205,40 +207,22 @@ public OnPlayerSpawn(id)
         give_item(id, g_szClassWeapons[classId]);
     }
 
-    set_user_health(id, COD_HealthForPct(g_iClassHealthPct[classId]));
+    // Perki wybrane w menu zaczynaja dzialac od tego odrodzenia.
+    cod_perks_on_spawn(id);
+    new healthPct = g_iClassHealthPct[classId]
+        + cod_perks_get_effect(id, EFFECT_HEALTH_PCT)
+        + cod_perks_get_effect(id, EFFECT_RESPAWN_HEALTH_PCT)
+        - cod_perks_get_hp_penalty(id);
+    g_iMaxHealth[id] = COD_HealthForPct(COD_CapHealthPct(healthPct));
+    set_user_health(id, g_iMaxHealth[id]);
 
-    // Double Jump jest cechą każdej klasy.
-    cod_set_extra_jumps(id, 1);
+    // Double Jump jest cechą każdej klasy; perk moze dodac trzeci skok.
+    cod_set_extra_jumps(id, 1 + cod_perks_get_effect(id, EFFECT_EXTRA_JUMP));
 
     client_print(id, print_center, "Klasa: %s", g_szClassNames[classId]);
 }
 
-// Wszystkie pociskowe obrażenia, headshoty i szanse 1/X obsługuje wspólny cod_combat.
-// Ten plugin zachowuje tylko modyfikację obrażeń niepociskowych w Ham_TakeDamage.
-
-// Obrażenia niepociskowe (granat, nóż, upadek) dostają tylko bonus klasowy damage_pct.
-// Pociski już zostały przeskalowane w OnTraceAttack, więc nie skalujemy ich drugi raz.
-public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
-{
-    if (COD_IsBulletDamage(damagebits))
-    {
-        return HAM_IGNORED;
-    }
-
-    if (attacker < 1 || attacker > MAX_PLAYERS || attacker == victim || !is_user_alive(attacker))
-    {
-        return HAM_IGNORED;
-    }
-
-    new pct = g_iClassDamagePct[g_iActiveClass[attacker]];
-    if (pct == 0)
-    {
-        return HAM_IGNORED;
-    }
-
-    SetHamParamFloat(4, COD_ScaleDamage(damage, pct));
-    return HAM_IGNORED;
-}
+// Wszystkie obrażenia (pociski i pozostałe) rozlicza wspólny cod_combat.
 
 public OnResetMaxSpeed(id)
 {
@@ -247,7 +231,8 @@ public OnResetMaxSpeed(id)
         return HAM_IGNORED;
     }
 
-    new pct = g_iClassSpeedPct[g_iActiveClass[id]];
+    new pct = COD_CapSpeedPct(g_iClassSpeedPct[g_iActiveClass[id]]
+        + cod_perks_get_effect(id, EFFECT_SPEED_PCT));
     if (pct == 0)
     {
         return HAM_IGNORED;
@@ -281,6 +266,12 @@ public NativeGetActiveClass(pluginId, numParams)
     }
 
     return g_iActiveClass[id];
+}
+
+public NativeGetMaxHealth(pluginId, numParams)
+{
+    new id = get_param(1);
+    return (id >= 1 && id <= MAX_PLAYERS) ? g_iMaxHealth[id] : 0;
 }
 
 public NativeSetSelectedClass(pluginId, numParams)

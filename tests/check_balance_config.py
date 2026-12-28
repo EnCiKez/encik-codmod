@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Waliduje bazowy profil balansu klas i perkow COD MOD by EnCiK."""
 import json
+import subprocess
+import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLASSES = json.loads((ROOT / "configs/classes.json").read_text(encoding="utf-8"))
@@ -20,6 +22,9 @@ EXPECTED_CAPS = {
 }
 def main():
     errors = []
+    generator = ROOT / "tools" / "gen_perks.py"
+    if subprocess.run([sys.executable, str(generator), "--check"]).returncode != 0:
+        errors.append("cod_perks_data.inc niezgodny z perks.json")
     if len(CLASSES["classes"]) != 16: errors.append("Katalog musi zawierac 16 klas startowych.")
     ids = [p["id"] for p in PERKS["perks"]]
     if len(ids) != 60: errors.append(f"Oczekiwano 60 perkow, jest {len(ids)}.")

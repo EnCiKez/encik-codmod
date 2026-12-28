@@ -16,6 +16,7 @@ new g_iPlayerId[MAX_PLAYERS + 1];
 new g_iAura[MAX_PLAYERS + 1];
 new g_iStoredActiveClass[MAX_PLAYERS + 1];
 new g_iStoredPendingClass[MAX_PLAYERS + 1];
+new g_sStoredPerks[MAX_PLAYERS + 1][3][48];
 new g_iOperationCounter;
 // Sesja slotu: identyfikator nadawany przy autoryzacji, z zapisanym authid.
 // Callbacki SQL księgują wynik tylko dla bieżącej sesji (GetSessionSlot).
@@ -27,6 +28,8 @@ new g_pKillRewards;
 public plugin_natives()
 {
     register_native("cod_storage_is_loaded", "Native_IsLoaded");
+    register_native("cod_storage_get_perk", "Native_GetPerk");
+    register_native("cod_storage_set_perks", "Native_SetPerks");
     register_native("cod_storage_get_aura", "Native_GetAura");
     register_native("cod_storage_add_aura", "Native_AddAura");
     register_native("cod_storage_get_selected_class", "Native_GetSelectedClass");
@@ -246,7 +249,7 @@ public OnLoadoutEnsured(failState, Handle:query, error[], errorCode, data[], dat
     new safeAuth[96], sql[768], callbackData[2];
     SQL_QuoteString(Empty_Handle, safeAuth, charsmax(safeAuth), g_sSessionAuth[id]);
     formatex(sql, charsmax(sql),
-        "SELECT p.player_id, w.aura, l.active_class_id, l.pending_class_id FROM cod_players p INNER JOIN cod_player_wallets w ON w.player_id = p.player_id INNER JOIN cod_player_loadouts l ON l.player_id = p.player_id WHERE p.steamid = '%s' LIMIT 1",
+        "SELECT p.player_id, w.aura, l.active_class_id, l.pending_class_id, l.active_perk_1, l.active_perk_2, l.active_perk_3 FROM cod_players p INNER JOIN cod_player_wallets w ON w.player_id = p.player_id INNER JOIN cod_player_loadouts l ON l.player_id = p.player_id WHERE p.steamid = '%s' LIMIT 1",
         safeAuth);
     callbackData[0] = data[0];
     callbackData[1] = data[1];
@@ -290,6 +293,13 @@ public OnProfileLoaded(failState, Handle:query, error[], errorCode, data[], data
         g_iStoredActiveClass[id] = 0;
     if (g_iStoredPendingClass[id] < 0)
         g_iStoredPendingClass[id] = -1;
+    for (new slot = 0; slot < 3; slot++)
+    {
+        if (SQL_IsNull(query, 4 + slot))
+            g_sStoredPerks[id][slot][0] = 0;
+        else
+            SQL_ReadResult(query, 4 + slot, g_sStoredPerks[id][slot], 47);
+    }
     g_bProfileLoaded[id] = true;
     log_amx("[COD MOD][SQL] Profil zaladowany: slot=%d player_id=%d AURA=%d.",
         id, g_iPlayerId[id], g_iAura[id]);
@@ -385,7 +395,7 @@ public Native_CommitPendingClass(plugin, params)
 public OnClassWrite(failState, Handle:query, error[], errorCode, data[], dataSize, Float:queueTime)
 {
     if (failState != TQUERY_SUCCESS)
-        log_amx("[COD MOD][SQL] Blad zapisu wyboru klasy (kod %d): %s", errorCode, error);
+        log_amx("[COD MOD][SQL] Blad zapisu loadoutu (kod %d): %s", errorCode, error);
 }
 
 COD_ClassIdFromKey(const key[])
@@ -404,6 +414,41 @@ COD_ClassKey(classId, key[], len)
         copy(key, len, "rizzler");
     else
         copy(key, len, keys[classId]);
+}
+
+public Native_GetPerk(plugin, params)
+{
+    new id = get_param(1), slot = get_param(2);
+    if (id < 1 || id > MAX_PLAYERS || !g_bProfileLoaded[id] || slot < 0 || slot > 2)
+    {
+        set_string(3, "", get_param(4));
+        return 0;
+    }
+    set_string(3, g_sStoredPerks[id][slot], get_param(4));
+    return 1;
+}
+
+public Native_SetPerks(plugin, params)
+{
+    new id = get_param(1);
+    if (id < 1 || id > MAX_PLAYERS || !g_bProfileLoaded[id])
+        return 0;
+
+    new safe[3][96];
+    for (new slot = 0; slot < 3; slot++)
+    {
+        get_string(2 + slot, g_sStoredPerks[id][slot], 47);
+        SQL_QuoteString(Empty_Handle, safe[slot], 95, g_sStoredPerks[id][slot]);
+    }
+
+    new sql[512], data[2];
+    formatex(sql, charsmax(sql),
+        "UPDATE cod_player_loadouts SET active_perk_1 = NULLIF('%s', ''), active_perk_2 = NULLIF('%s', ''), active_perk_3 = NULLIF('%s', '') WHERE player_id = %d",
+        safe[0], safe[1], safe[2], g_iPlayerId[id]);
+    data[0] = get_user_userid(id);
+    data[1] = g_iSession[id];
+    SQL_ThreadQuery(g_hSqlTuple, "OnClassWrite", sql, data, sizeof data);
+    return 1;
 }
 
 public Native_IsLoaded(plugin, params)
@@ -462,6 +507,8 @@ ResetPlayerData(id)
     g_iAura[id] = 0;
     g_iStoredActiveClass[id] = 0;
     g_iStoredPendingClass[id] = -1;
+    for (new slot = 0; slot < 3; slot++)
+        g_sStoredPerks[id][slot][0] = 0;
     // Koniec sesji: callbacki z tą sesją przestają być ważne.
     g_iSession[id] = 0;
     g_sSessionAuth[id][0] = 0;

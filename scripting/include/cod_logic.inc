@@ -209,12 +209,51 @@ stock Float:COD_ScaleDamage(Float:damage, pct)
     return damage * (float(100 + pct) / 100.0);
 }
 
+#define COD_DAMAGE_BONUS_CAP_PCT 25
+#define COD_HEADSHOT_BONUS_CAP_PCT 30
+#define COD_REDUCTION_CAP_PCT 25
+#define COD_HEALTH_BONUS_CAP_PCT 20
+#define COD_SPEED_CAP_PCT 12
+
+// Globalne limity z docs/class-perk-balance-v1.md (suma klas i perkow).
+stock COD_CapDamagePct(total, bool:headshot)
+{
+    new cap = headshot ? COD_HEADSHOT_BONUS_CAP_PCT : COD_DAMAGE_BONUS_CAP_PCT;
+    if (total > cap) return cap;
+    return total < -100 ? -100 : total;
+}
+
+stock COD_CapReductionPct(total)
+{
+    if (total > COD_REDUCTION_CAP_PCT) return COD_REDUCTION_CAP_PCT;
+    return total < 0 ? 0 : total;
+}
+
+stock COD_CapHealthPct(total)
+{
+    return total > COD_HEALTH_BONUS_CAP_PCT ? COD_HEALTH_BONUS_CAP_PCT : total;
+}
+
+stock COD_CapSpeedPct(total)
+{
+    return total > COD_SPEED_CAP_PCT ? COD_SPEED_CAP_PCT : total;
+}
+
+// Aktywne sloty perkow: 2 dla gracza, 3 dla VIP.
+stock COD_PerkSlots(bool:vip)
+{
+    return vip ? 3 : 2;
+}
+
+// Procent HP ofiary wzgledem jej maksimum (bez dzielenia, bez bledow zaokraglen).
+stock bool:COD_IsBelowHpPct(health, maxHealth, pct)
+{
+    return maxHealth > 0 && health * 100 < maxHealth * pct;
+}
+
 // Łączny procent obrażeń: bonus klasowy + bonus za headshot (tylko przy trafieniu w głowę)
 // + bonus za broń (tylko przy AWP). Sumowany addytywnie, bez składania bonusów z sobą,
 // więc kilka bonusów nie daje wykładniczego wzrostu.
-#define COD_DAMAGE_BONUS_CAP_PCT 25
-#define COD_HEADSHOT_BONUS_CAP_PCT 30
-
 stock COD_DamagePctTotal(basePct, headshotPct, weaponPct, bool:headshot, bool:awp)
 {
     new total = basePct;
@@ -231,17 +270,7 @@ stock COD_DamagePctTotal(basePct, headshotPct, weaponPct, bool:headshot, bool:aw
 
     // Limit jest egzekwowany centralnie na ścieżce obrażeń klas.
     // Headshot ma osobny, nieco wyższy pułap; premie nadal sumują się addytywnie.
-    new cap = headshot ? COD_HEADSHOT_BONUS_CAP_PCT : COD_DAMAGE_BONUS_CAP_PCT;
-    if (total > cap)
-    {
-        total = cap;
-    }
-    else if (total < -100)
-    {
-        total = -100;
-    }
-
-    return total;
+    return COD_CapDamagePct(total, headshot);
 }
 
 // Prędkość po bonusie procentowym, idempotentna.
