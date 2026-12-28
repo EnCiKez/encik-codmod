@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 JSON_PATH = ROOT / "configs" / "classes.json"
 PAWN_PATH = ROOT / "scripting" / "cod_classes.sma"
+COMBAT_PATH = ROOT / "scripting" / "cod_combat.sma"
 
 # Bonusy wdrożone w kodzie: klucz JSON -> nazwa tabeli Pawn.
 IMPLEMENTED = {
@@ -70,9 +71,10 @@ def strip_pawn_comments(source):
     return re.sub(r"//[^\n]*", "", source)
 
 
-def check_consistency(data, source, errors):
-    """Kontrole spójności: JSON, kod, dokumentacja i fundament klas (wybór, respawn, DJ)."""
+def check_consistency(data, source, combat_source, errors):
+    """Kontrole spójności: JSON, klasy, centralny silnik walki i fundament klas."""
     code = strip_pawn_comments(source)
+    combat_code = strip_pawn_comments(combat_source)
 
     # 1. Każdy bonus z JSON jest sklasyfikowany jako wdrożony albo niewdrożony (żadnego pominięcia).
     json_keys = {key for cls in data["classes"] + data.get("premium_classes", [])
@@ -116,12 +118,15 @@ def check_consistency(data, source, errors):
         "reset klasy przy połączeniu": r"public client_putinserver\(id\)[\s\S]*?g_iActiveClass\[id\]\s*=\s*0",
         "reset klasy przy rozłączeniu": r"public client_disconnected\(id\)[\s\S]*?g_iActiveClass\[id\]\s*=\s*0",
         "reset prędkości przy spawnie": r"g_flSpeedApplied\[id\]\s*=\s*0\.0;\s*g_flSpeedBase\[id\]\s*=\s*0\.0;",
-        "wiele trafień: bonus pociskowy tylko w OnTraceAttack": r"public OnTraceAttack[\s\S]*?COD_IsBulletDamage",
-        "nóż bez headshota": r"COD_HeadshotBonusApplies\(get_tr2\(trace, TR_iHitgroup\),\s*knife\)",
+        "nóż bez headshota": r"COD_HeadshotBonusApplies\(hitgroup,\s*knife\)",
     }
     for label, pattern in must.items():
         if not re.search(pattern, code):
             errors.append(f"fundament klas: brak {label}")
+
+    # Hook pociskowy jest celowo scentralizowany w cod_combat.sma, a nie w klasach.
+    if not re.search(r"public OnTraceAttack[\s\S]*?COD_IsBulletDamage", combat_code):
+        errors.append("fundament walki: brak centralnego hooka pociskowego w cod_combat.sma")
 
     # 6. Każda klasa z bronią ma nazwę broni zaczynającą się od weapon_ (lub pusty slot premium).
     for cls in data["classes"]:
@@ -133,6 +138,7 @@ def check_consistency(data, source, errors):
 def main():
     data = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     source = PAWN_PATH.read_text(encoding="utf-8")
+    combat_source = COMBAT_PATH.read_text(encoding="utf-8")
 
     classes = list(data["classes"]) + list(data.get("premium_classes", []))
     if len(classes) != CLASS_COUNT:
@@ -166,7 +172,7 @@ def main():
             if actual != expected:
                 errors.append(f"[{label}] {key}: tabela {table_name}={actual}, JSON={expected}")
 
-    check_consistency(data, source, errors)
+    check_consistency(data, source, combat_source, errors)
 
     if errors:
         print("FAIL: niezgodności między JSON a kodem:")
