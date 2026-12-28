@@ -18,7 +18,7 @@ Przed migracjami wykonaj kopię zapasową bazy. Nie uruchamiaj migracji na produ
 
 ## Runtime walki 1/X
 
-W `cod_combat.sma` działa jeden wspólny `Ham_TraceAttack` dla szans klas i perków. Aktualne efekty klas: SIGMA MALE AWP 1/15, SIX SEVEN M4A1 1/20. Testowe perki: VETERAN INSTINCT M4A1 1/14 i AWP EXECUTION AWP 1/10. Przy jednym trafieniu wykonywany jest jeden rzut. Jeśli klasa i perk mają efekt na tę samą broń, stosowana jest lepsza pojedyncza szansa (mniejszy mianownik), bez dodawania dwóch rzutów. Efekt zadaje śmiertelne obrażenia przez standardową ścieżkę trafienia, z uwzględnieniem zapasu na pancerz i wysokie HP.
+W `cod_combat.sma` działa jedyny wspólny `Ham_TraceAttack` dla pociskowych bonusów klas, headshotów i szans perków/klas. `cod_classes.sma` nie rejestruje już własnego hooka `Ham_TraceAttack`, dzięki czemu obrażenia pociskowe nie są modyfikowane przez dwa niezależne pluginy. Aktualne efekty klas: SIGMA MALE AWP 1/15, SIX SEVEN M4A1 1/20. Testowe perki: VETERAN INSTINCT M4A1 1/14 i AWP EXECUTION AWP 1/10. Przy jednym trafieniu wykonywany jest jeden rzut. Jeśli klasa i perk mają efekt na tę samą broń, stosowana jest lepsza pojedyncza szansa (mniejszy mianownik), bez dodawania dwóch rzutów. Efekt zadaje śmiertelne obrażenia przez standardową ścieżkę trafienia, z uwzględnieniem zapasu na pancerz i wysokie HP.
 
 Kolejność pluginów: `cod_core.amxx`, `cod_storage.amxx`, `cod_classes.amxx`, `cod_perks.amxx`, `cod_combat.amxx`. `cod_combat.amxx` musi być po klasach i perkach, ponieważ korzysta z ich natywów.
 

@@ -33,6 +33,17 @@ def main():
         errors.append("SIGMA MALE musi miec AWP 1/15.")
     if six_seven.get("effects", {}).get("instant_kill_chance") != {"denominator": 20, "weapon": "weapon_m4a1"}:
         errors.append("SIX SEVEN musi miec M4A1 1/20.")
+    combat_source = (ROOT / "scripting/cod_combat.sma").read_text(encoding="utf-8")
+    classes_source = (ROOT / "scripting/cod_classes.sma").read_text(encoding="utf-8")
+    classes_api = (ROOT / "scripting/include/cod_classes.inc").read_text(encoding="utf-8")
+    if combat_source.count('RegisterHam(Ham_TraceAttack') != 1:
+        errors.append("Silnik walki musi rejestrowac dokladnie jeden hook Ham_TraceAttack.")
+    if 'RegisterHam(Ham_TraceAttack' in classes_source or 'public OnTraceAttack(' in classes_source:
+        errors.append("cod_classes nie moze dublowac hooka pociskowego silnika walki.")
+    if 'cod_classes_get_damage_pct' not in combat_source or 'cod_classes_get_damage_pct' not in classes_api:
+        errors.append("Silnik walki musi pobierac bonus obrazen klas przez natyw.")
+    if 'float(get_user_health(victim))' not in combat_source or 'float(get_user_armor(victim))' not in combat_source:
+        errors.append("Instant kill musi obliczac prog obrazen w Float dla wysokiego HP/AP.")
     profile = PERKS.get("balance_profile", {})
     if profile.get("id") != "encik_tdm_v1": errors.append("Brak profilu encik_tdm_v1.")
     if profile.get("status") != "target_caps_not_yet_enforced_by_runtime": errors.append("Nieprawidlowy status limitow runtime.")

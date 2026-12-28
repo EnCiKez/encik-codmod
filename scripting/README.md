@@ -3,8 +3,8 @@
 ## Pluginy obecne w MVP
 - `cod_core.sma` - rejestracja moda i logowanie wejścia/wyjścia.
 - `cod_storage.sma` - asynchroniczne tworzenie i odczyt profilu SteamID, portfel AURA, natywy storage i nagrody AURA za kill/headshot.
-- `cod_classes.sma` - menu trzech klas testowych z aktywacją bonusu HP po respawnie.
-- `cod_perks.sma` - jeden perk testowy Meme Armor (+20 HP po respawnie).
+- `cod_classes.sma` - wybór 16 klas startowych, aktywacja przy respawnie, bonusy statystyk i natywy klas.
+- `cod_perks.sma` - testowy runtime trzech perków z limitem dwóch slotów (bez trwałego loadoutu).
 
 ## Wymagania
 - AMX Mod X 1.10.0-git5491.
@@ -28,7 +28,7 @@ Deklaracje znajdują się w `scripting/include/cod_storage.inc`:
 - `cod_storage_add_aura(id, amount, reason[])`
 
 ## Ważne ograniczenia
-Klasy i perk są testowe i nie są zapisywane po wyjściu. EXP, poziomy, double jump, VIP, gildie i pozostałe systemy nie są częścią tego builda. AURA ma limit 2 147 483 647 do czasu wdrożenia bezpiecznej reprezentacji 64-bitowej w Pawn.
+Perki są na razie testowym wyborem w pamięci i nie są zapisywane po wyjściu. EXP, poziomy, double jump, VIP, gildie i pozostałe systemy nie są częścią tego builda. AURA ma limit 2 147 483 647 do czasu wdrożenia bezpiecznej reprezentacji 64-bitowej w Pawn.
 
 Skompilowane pliki .amxx są artefaktami budowania i nie powinny trafiać do repozytorium.
 

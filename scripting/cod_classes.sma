@@ -66,6 +66,7 @@ public plugin_natives()
     register_native("cod_get_active_class", "NativeGetActiveClass");
     register_native("cod_set_selected_class", "NativeSetSelectedClass");
     register_native("cod_classes_get_kill_chance", "NativeGetKillChance");
+    register_native("cod_classes_get_damage_pct", "NativeGetDamagePct");
 }
 
 public plugin_init()
@@ -76,7 +77,6 @@ public plugin_init()
     register_clcmd("say_team /class", "CmdClassMenu");
 
     RegisterHam(Ham_Spawn, "player", "OnPlayerSpawn", 1);
-    RegisterHam(Ham_TraceAttack, "player", "OnTraceAttack");
     RegisterHam(Ham_TakeDamage, "player", "OnTakeDamage");
     RegisterHam(Ham_CS_Player_ResetMaxSpeed, "player", "OnResetMaxSpeed", 1);
 }
@@ -213,43 +213,8 @@ public OnPlayerSpawn(id)
     client_print(id, print_center, "Klasa: %s", g_szClassNames[classId]);
 }
 
-// Pociski skalujemy per trafienie w TraceAttack. CS grupuje śrut w ApplyMultiDamage,
-// więc TakeDamage widzi tylko sumę i nie zna trafienia w głowę ani broni dla każdej kulki.
-// Bonusy pociskowe (damage_pct, headshot_damage_pct, weapon_damage_pct) sumują się addytywnie.
-public OnTraceAttack(victim, attacker, Float:damage, Float:direction[3], trace, damagebits)
-{
-    if (attacker < 1 || attacker > MAX_PLAYERS || attacker == victim || !is_user_alive(attacker))
-    {
-        return HAM_IGNORED;
-    }
-
-    if (!COD_IsBulletDamage(damagebits))
-    {
-        return HAM_IGNORED;
-    }
-
-    new classId = g_iActiveClass[attacker];
-    new weapon = get_user_weapon(attacker);
-    new bool:knife = (weapon == CSW_KNIFE);
-    new bool:headshot = COD_HeadshotBonusApplies(get_tr2(trace, TR_iHitgroup), knife);
-    new bool:awp = (weapon == CSW_AWP);
-
-    new pct = COD_DamagePctTotal(
-        g_iClassDamagePct[classId],
-        g_iClassHeadshotDmgPct[classId],
-        g_iClassWeaponDmgPct[classId],
-        headshot,
-        awp
-    );
-
-    if (pct == 0)
-    {
-        return HAM_IGNORED;
-    }
-
-    SetHamParamFloat(3, COD_ScaleDamage(damage, pct));
-    return HAM_IGNORED;
-}
+// Wszystkie pociskowe obrażenia, headshoty i szanse 1/X obsługuje wspólny cod_combat.
+// Ten plugin zachowuje tylko modyfikację obrażeń niepociskowych w Ham_TakeDamage.
 
 // Obrażenia niepociskowe (granat, nóż, upadek) dostają tylko bonus klasowy damage_pct.
 // Pociski już zostały przeskalowane w OnTraceAttack, więc nie skalujemy ich drugi raz.
@@ -346,4 +311,32 @@ public NativeGetKillChance(pluginId, numParams)
         case 15: return weapon == CSW_M4A1 ? 20 : 0;
     }
     return 0;
+}
+
+// Procent obrażeń klasowych dla pojedynczego trafienia. Centralny silnik walki
+// wywołuje tę funkcję w swoim Ham_TraceAttack, aby nie rejestrować drugiego hooka.
+public NativeGetDamagePct(pluginId, numParams)
+{
+    new id = get_param(1);
+    new weapon = get_param(2);
+    new hitgroup = get_param(3);
+
+    if (id < 1 || id > MAX_PLAYERS || !is_user_connected(id))
+        return 0;
+
+    new classId = g_iActiveClass[id];
+    if (classId < 0 || classId >= CLASS_COUNT)
+        return 0;
+
+    new bool:knife = (weapon == CSW_KNIFE);
+    new bool:headshot = COD_HeadshotBonusApplies(hitgroup, knife);
+    new bool:awp = (weapon == CSW_AWP);
+
+    return COD_DamagePctTotal(
+        g_iClassDamagePct[classId],
+        g_iClassHeadshotDmgPct[classId],
+        g_iClassWeaponDmgPct[classId],
+        headshot,
+        awp
+    );
 }
