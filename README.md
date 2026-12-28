@@ -24,7 +24,7 @@ Repozytorium jest głównym źródłem kodu, konfiguracji, testów i dokumentacj
 - Ekonomia AURA, sklep, perki i Lucky Wheel
 - VIP oraz klasy premium
 - Gildie, ulepszenia gildii i trwałe wojny AURA WAR
-- Bossy, misje i nagrody dzienne
+- Misje i nagrody dzienne
 - Profile, rankingi, komunikaty za zabójstwa i narzędzia właściciela
 - Trwały zapis danych, dziennik działań i zabezpieczenia przed exploitami
 
