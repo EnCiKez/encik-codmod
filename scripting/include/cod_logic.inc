@@ -276,3 +276,17 @@ stock bool:COD_CanExtraJump(jumpsUsed, extraJumps, flags, buttons, oldButtons)
     // Tylko nowe wciśnięcie, nie przytrzymanie spacji.
     return (buttons & COD_IN_JUMP) && !(oldButtons & COD_IN_JUMP);
 }
+
+// Wspólna reguła 1/X: mniejszy mianownik oznacza większą szansę.
+// Efekty klasy i perku nie wykonują dwóch niezależnych rzutów dla jednego trafienia.
+stock COD_BestKillChance(classDenominator, perkDenominator)
+{
+    if (classDenominator < 1) return perkDenominator >= 1 ? perkDenominator : 0;
+    if (perkDenominator < 1) return classDenominator;
+    return classDenominator < perkDenominator ? classDenominator : perkDenominator;
+}
+
+stock bool:COD_KillChanceTriggered(denominator, roll)
+{
+    return denominator >= 1 && roll >= 1 && roll <= denominator && roll == 1;
+}

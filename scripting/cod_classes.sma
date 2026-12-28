@@ -65,6 +65,7 @@ public plugin_natives()
     register_native("cod_get_selected_class", "NativeGetSelectedClass");
     register_native("cod_get_active_class", "NativeGetActiveClass");
     register_native("cod_set_selected_class", "NativeSetSelectedClass");
+    register_native("cod_classes_get_kill_chance", "NativeGetKillChance");
 }
 
 public plugin_init()
@@ -328,4 +329,21 @@ public NativeSetSelectedClass(pluginId, numParams)
     }
 
     return SetSelectedClass(id, classId) ? 1 : 0;
+}
+
+// Zwraca mianownik szansy klasy dla konkretnej broni. 0 oznacza brak efektu.
+// Sigma Male: AWP 1/15. Six Seven: M4A1 1/20.
+public NativeGetKillChance(pluginId, numParams)
+{
+    new id = get_param(1);
+    new weapon = get_param(2);
+    if (id < 1 || id > MAX_PLAYERS || !is_user_connected(id))
+        return 0;
+
+    switch (g_iActiveClass[id])
+    {
+        case 7: return weapon == CSW_AWP ? 15 : 0;
+        case 15: return weapon == CSW_M4A1 ? 20 : 0;
+    }
+    return 0;
 }
