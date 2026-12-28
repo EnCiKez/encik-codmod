@@ -4,7 +4,8 @@
 - `cod_core.sma` - rejestracja moda i logowanie wejścia/wyjścia.
 - `cod_storage.sma` - asynchroniczne tworzenie i odczyt profilu SteamID, portfel AURA, natywy storage i nagrody AURA za kill/headshot.
 - `cod_classes.sma` - wybór 16 klas startowych, aktywacja przy respawnie, bonusy statystyk i natywy klas.
-- `cod_perks.sma` - testowy runtime trzech perków z limitem dwóch slotów (bez trwałego loadoutu).\n- `cod_combat.sma` - centralna obsługa obrażeń pociskowych i wspólnej szansy 1/X klasy/perku.
+- `cod_perks.sma` - testowy runtime trzech perków z limitem dwóch slotów (bez trwałego loadoutu).
+- `cod_combat.sma` - centralna obsługa obrażeń pociskowych i wspólnej szansy 1/X klasy/perku.
 
 ## Wymagania
 - AMX Mod X 1.10.0-git5491.
