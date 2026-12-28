@@ -15,7 +15,6 @@
 #define VERIFY_DELAY 0.5
 #define TASK_VERIFY 5000
 
-new g_iTestPlayer;
 new g_iExpectedClass;
 
 public plugin_init()
@@ -31,8 +30,6 @@ public CmdSelfTest(id, level, cid)
         log_amx("[COD TEST] FAIL: uruchom test na zyjacym graczu.");
         return PLUGIN_HANDLED;
     }
-
-    g_iTestPlayer = id;
 
     // Test 1: zmiana klasy wybranej nie zmienia aktywnej przed respawnem.
     new activeBefore = cod_get_active_class(id);
