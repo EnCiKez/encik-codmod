@@ -637,27 +637,29 @@
       "duplicate_policy": "discard"
     },
     {
-      "id": "boss_slayer",
-      "name": "BOSS SLAYER",
-      "category": "utility",
+      "id": "m4a1_execution",
+      "name": "VETERAN INSTINCT",
+      "category": "special",
       "effect": {
-        "type": "boss_damage_pct",
-        "value": 10
+        "type": "instant_kill_chance",
+        "value": 14,
+        "weapon": "weapon_m4a1"
       },
-      "description": "Zwiększa obrażenia zadawane bossowi, bez wpływu na zwykłych graczy.",
-      "rarity": "epic",
+      "description": "Szansa 1/14 na natychmiastowe zabicie trafionego przeciwnika z M4A1.",
+      "rarity": "legendary",
       "tradeable": true,
       "duplicate_policy": "discard"
     },
     {
-      "id": "anti_boss",
-      "name": "BOSS PROOF",
-      "category": "utility",
+      "id": "awp_execution",
+      "name": "AWP EXECUTION",
+      "category": "special",
       "effect": {
-        "type": "boss_damage_taken_pct",
-        "value": -10
+        "type": "instant_kill_chance",
+        "value": 10,
+        "weapon": "weapon_awp"
       },
-      "description": "Zmniejsza obrażenia otrzymywane od bossa.",
+      "description": "Szansa 1/10 na natychmiastowe zabicie trafionego przeciwnika z AWP.",
       "rarity": "legendary",
       "tradeable": true,
       "duplicate_policy": "discard"
@@ -826,8 +828,9 @@
     "rules": [
       "Bonusy z klasy, perkow, VIP i statystyk sumuja sie addytywnie.",
       "Kazdy limit dotyczy lacznej wartosci ze wszystkich zrodel.",
-      "Efekty 1/X nie moga byc kumulowane przez kilka perkow.",
-      "Efekty natychmiastowego zabicia gracza sa zabronione.",
+      "Ten sam efekt 1/X z klasy i perkow nie sumuje sie; obowiazuje jedna najwyzsza szansa dla danego trafienia.",
+      "Efekty 1/X moga natychmiast zabic zwyklego gracza niezaleznie od poziomu i HP.",
+      "Boss event i perki przeznaczone do walki z bossem nie wystepuja w projekcie.",
       "Bonusy ekonomiczne podlegaja limitom i nie moga tworzyc petli nagrod."
     ]
   }

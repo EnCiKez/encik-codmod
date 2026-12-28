@@ -4,6 +4,7 @@
 - GOAT: +10% obrazen, +10% HP, +5% obrazen headshot.
 - Obnizono wybrane bonusy ofensywne, defensywne i ekonomiczne perkow.
 - Zachowano 16 klas startowych, 60 perkow, 2 sloty zwykle i 3 sloty VIP.
+- Dwa sloty po dawnych perkach bossowych przeznaczono na mechaniki 1/X: VETERAN INSTINCT (M4A1 1/14) i AWP EXECUTION (AWP 1/10).
 - Bonusy maja byc sumowane addytywnie.
 
 ## Docelowe limity laczne
@@ -26,10 +27,11 @@
 ## Zasady
 1. Bonusy klas, perkow, VIP i statystyk sumuja sie addytywnie.
 2. Globalny limit obejmuje wszystkie zrodla bonusu.
-3. Kilka perkow nie moze zwielokrotnic szansy na ten sam efekt losowy.
-4. Nie dopuszczamy perkow gwarantujacych natychmiastowe zabicie zwyklego gracza.
-5. Bonusy AURA i dropow musza miec limity.
-6. HP z poziomow wymaga osobnego modelu skali dla poziomow 1, 100, 1 000, 10 000 i 67 000.
+3. Ten sam efekt 1/X z klasy i perkow nie sumuje sie; dla jednego trafienia wybierana jest najwyzsza aktywna szansa.
+4. Efekt 1/X moze natychmiast zabic zwyklego gracza niezaleznie od poziomu i HP.
+5. Boss event oraz mechaniki przeznaczone do walki z bossem zostaja usuniete z projektu.
+6. Bonusy AURA i dropow musza miec limity.
+7. HP z poziomow wymaga osobnego modelu skali dla poziomow 1, 100, 1 000, 10 000 i 67 000.
 
 ## Bramka wdrozenia
 Przed aktywacja perkow wymagane sa: centralny kalkulator bonusow, walidacja slotow, testy sumowania i limitow, a nastepnie test runtime na kopii serwera.

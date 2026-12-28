@@ -32,7 +32,14 @@ def main():
     if profile.get("status") != "target_caps_not_yet_enforced_by_runtime": errors.append("Nieprawidlowy status limitow runtime.")
     if profile.get("stacking") != "additive": errors.append("Bonusy musza byc sumowane addytywnie.")
     if profile.get("caps") != EXPECTED_CAPS: errors.append("Limity nie zgadzaja sie z TDM v1.")
+    effects = [p.get("effect", {}).get("type") for p in PERKS["perks"]]
+    if effects.count("instant_kill_chance") < 2: errors.append("Brak co najmniej dwoch perkow z mechanika 1/X.")
     for p in PERKS["perks"]:
+        effect = p.get("effect", {})
+        if effect.get("type") == "instant_kill_chance":
+            if effect.get("weapon") not in {"weapon_m4a1", "weapon_awp"}: errors.append(f"Nieobslugiwana bron efektu 1/X: {p['id']}.")
+            if not isinstance(effect.get("value"), int) or not 1 <= effect["value"] <= 100: errors.append(f"Nieprawidlowy mianownik 1/X: {p['id']}.")
+        if "boss" in p["id"].lower() or "boss" in effect.get("type", "").lower(): errors.append(f"Pozostala mechanika bossa: {p['id']}.")
         if not isinstance(p.get("effect", {}).get("value"), (int, float)): errors.append(f"Nieprawidlowa wartosc: {p['id']}.")
         if p.get("duplicate_policy") != "discard": errors.append(f"Niezgodna polityka duplikatow: {p['id']}.")
     if errors:
@@ -40,6 +47,7 @@ def main():
         for e in errors: print(" - " + e)
         return 1
     print("OK: 16 klas, 60 unikalnych perkow, GOAT i profil balansu TDM v1.")
+    print("OK: mechaniki 1/X sa skonfigurowane; runtime musi jeszcze egzekwowac ich aktywacje.")
     print("UWAGA: limity sa specyfikacja docelowa; runtime musi je jeszcze egzekwowac.")
     return 0
 if __name__ == "__main__": raise SystemExit(main())
