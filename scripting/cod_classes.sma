@@ -32,6 +32,11 @@ new const g_szClassWeapons[CLASS_COUNT][] = {
     "weapon_m4a1", ""
 };
 
+// Pelny zapas amunicji wg limitow CS 1.6, w kolejnosci klas.
+new const g_iClassBpAmmo[CLASS_COUNT] = {
+    35, 120, 90, 90, 32, 90, 90, 30, 90, 200, 32, 90, 100, 100, 90, 90, 0
+};
+
 new const g_iClassHealthPct[CLASS_COUNT] = {
     0, 0, 0, 12, 0, 0, 0, 0, 0, 20, 10, 0, 0, 0, 0, 7, 10
 };
@@ -205,6 +210,7 @@ public OnPlayerSpawn(id)
     if (g_szClassWeapons[classId][0] != EOS)
     {
         give_item(id, g_szClassWeapons[classId]);
+        cs_set_user_bpammo(id, get_weaponid(g_szClassWeapons[classId]), g_iClassBpAmmo[classId]);
     }
 
     // Perki wybrane w menu zaczynaja dzialac od tego odrodzenia.

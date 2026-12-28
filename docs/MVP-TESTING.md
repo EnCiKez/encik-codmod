@@ -13,7 +13,7 @@ Nie zawiera jeszcze EXP, sklepu, rynku, dropów, gildii ani systemu VIP poza 3. 
 ## Wymagania
 - Counter-Strike 1.6 na ReHLDS + ReGameDLL.
 - AMX Mod X 1.10.0-git5491.
-- Moduły AMXX: `sqlx`, `fun`.
+- Moduły AMXX: `mysql` (natywy SQLx), `fun`, `cstrike`, `fakemeta`, `hamsandwich`.
 - MySQL jako baza docelowa. CI sprawdza migracje na MariaDB 10.11.
 
 ## Instalacja bazy
@@ -38,10 +38,10 @@ cod_sql_database "cod_database"
 cod_sql_port "3306"
 ```
 
-Hasła nie umieszczaj w repozytorium. Upewnij się, że `server.cfg` wykonuje `exec addons/amxmodx/configs/sql.cfg` przed inicjalizacją pluginu.
+Hasła nie umieszczaj w repozytorium. Dopisz `exec addons/amxmodx/configs/sql.cfg` na końcu `addons/amxmodx/configs/amxx.cfg` (wykonuje się po rejestracji cvarów, a przed `OnConfigsExecuted`).
 
 ## Pluginy
-Włącz moduły w `configs/modules.ini`: `sqlx`, `fun`, `cstrike`, `fakemeta`, `hamsandwich`.
+Włącz moduły w `configs/modules.ini`: `mysql`, `fun`, `cstrike`, `fakemeta`, `hamsandwich`.
 
 W `configs/plugins.ini` dodaj w tej kolejności:
 
